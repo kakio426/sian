@@ -138,3 +138,18 @@ test('--changed only checks lines added since the last commit, and new files who
   assert.equal(changed.skippedLines > 0, true);
   assert.match(changed.scope, /changed since HEAD/);
 });
+
+test('scan lists component classes from a components stylesheet and the sheet picks prefixed token names', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'sian-ds-classes-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await mkdir(join(dir, 'src', 'styles'), { recursive: true });
+  await writeFile(join(dir, 'src', 'styles', 'tokens.css'), ':root{--color-paper:#f6f1e7;--color-ink:#2b2118;--color-brand:#b4491f;--font-body:Georgia,serif}');
+  await writeFile(join(dir, 'src', 'styles', 'components.css'), '/* .ignored */ .btn{} .btn:hover{} .btn-quiet{} .card, .badge-ok > .x{} .table th{}');
+  const ds = await scan(dir);
+  assert.deepEqual(ds.componentClasses, [{ file: 'src/styles/components.css', classes: ['btn', 'btn-quiet', 'card', 'badge-ok', 'x', 'table'] }]);
+  assert.match(brief(ds), /컴포넌트 클래스 .*\.btn \.btn-quiet \.card/);
+  assert.equal(ds.found, true);
+  const html = sheet(ds);
+  assert.match(html, /background:#f6f1e7/, 'color-paper becomes the page background');
+  assert.match(html, /color:#2b2118/, 'color-ink becomes the text colour');
+});

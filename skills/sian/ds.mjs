@@ -144,6 +144,17 @@ export async function scan(project) {
       } else if (name === 'package.json' && !pkg && file === join(root, 'package.json')) pkg = JSON.parse(await readFile(file, 'utf8'));
     } catch { /* unreadable or invalid file: skip */ }
   }
+  // Plain-CSS design systems keep their components as classes (.btn, .card) in a components/ui stylesheet.
+  const componentClasses = [];
+  for (const file of files) {
+    if (!/(^|[-_.])(components?|ui)\.(css|scss|sass|less|pcss)$/i.test(basename(file))) continue;
+    try {
+      const css = (await readFile(file, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+      const names = new Set();
+      for (const m of css.matchAll(/(?:^|[}\s,>+~])\.([A-Za-z][\w-]*)(?=[\s{,:.[>+~])/g)) names.add(m[1]);
+      if (names.size) componentClasses.push({ file: relative(root, file), classes: [...names].slice(0, 80) });
+    } catch { /* skip */ }
+  }
   const tokens = { colors: [], fonts: [], radii: [], spacing: [], shadows: [], fontSizes: [] };
   for (const [name, { value, file, type }] of out.raw) {
     const resolved = resolveAlias(value, out.raw);
@@ -171,8 +182,8 @@ export async function scan(project) {
   return {
     tool: 'sian-ds', version: 1, project: root,
     sources: [...sources].map(f => relative(root, f)), sourceCounts, mixed,
-    libraries, components: components.slice(0, 60), tokens,
-    found: tokens.colors.length + tokens.fonts.length > 0 || libraries.length > 0,
+    libraries, components: components.slice(0, 60), componentClasses, tokens,
+    found: tokens.colors.length + tokens.fonts.length > 0 || libraries.length > 0 || componentClasses.length > 0,
   };
 }
 
@@ -187,6 +198,7 @@ export function brief(ds) {
   if (t.radii.length) lines.push('모서리:', ...t.radii.slice(0, 8).map(r => `- ${r.name}: ${r.value}`), '');
   if (t.fontSizes.length) lines.push('글자 크기 단계:', ...t.fontSizes.slice(0, 10).map(r => `- ${r.name}: ${r.value}`), '');
   if (ds.libraries.length) lines.push(`컴포넌트 라이브러리: ${ds.libraries.join(', ')}`);
+  for (const c of ds.componentClasses || []) lines.push(`컴포넌트 클래스 (${c.file}, 페이지마다 다시 스타일하지 말고 이 클래스를 쓴다): ${c.classes.map(x => '.' + x).join(' ')}`);
   if (ds.components.length) lines.push(`기존 컴포넌트: ${ds.components.slice(0, 30).map(c => basename(c).replace(/\.\w+$/, '')).join(', ')}`);
   if (!ds.found) lines.push('토큰이나 컴포넌트 라이브러리를 찾지 못했습니다.');
   return lines.join('\n') + '\n';
@@ -196,10 +208,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 export function sheet(ds) {
   const t = ds.tokens;
   const colors = t.colors.filter(c => c.hex);
-  const pick = re => colors.find(c => re.test(c.name))?.hex;
+  // Token names often carry a prefix (color-ink, clr-paper); match on the part after it.
+  const bare = c => c.name.replace(/^(color|colour|clr|c)-/, '');
+  const pick = re => colors.find(c => re.test(bare(c)))?.hex;
   const primary = pick(/primary|brand|accent/) || colors[0]?.hex || '#333333';
   const fg = pick(/^(foreground|text|ink|fg)$|text-primary|on-surface/) || '#1f2328';
-  const bg = pick(/^(background|bg|surface|canvas)$/) || '#ffffff';
+  const bg = pick(/^(background|bg|page|paper|canvas)$/) || pick(/^surface$/) || '#ffffff';
   const font = t.fonts[0]?.value || 'system-ui, sans-serif';
   const radius = t.radii[0]?.value || '8px';
   return `<!doctype html><html><head><meta charset="utf-8"><title>Design system sheet</title><style>
@@ -314,6 +328,7 @@ export async function main(argv = process.argv.slice(2)) {
         const t = ds.tokens;
         console.log(`${ds.found ? '디자인 시스템을 찾았습니다' : '디자인 토큰을 찾지 못했습니다'}: 색 ${t.colors.length}, 글꼴 ${t.fonts.length}, 모서리 ${t.radii.length}, 글자 크기 ${t.fontSizes.length}, 간격 ${t.spacing.length}`);
         if (ds.libraries.length) console.log(`라이브러리: ${ds.libraries.join(', ')}`);
+        for (const c of ds.componentClasses || []) console.log(`컴포넌트 클래스 ${c.classes.length}개 (${c.file}): ${c.classes.slice(0, 8).map(x => '.' + x).join(' ')}${c.classes.length > 8 ? ' …' : ''}`);
         if (ds.components.length) console.log(`컴포넌트 ${ds.components.length}개 (${ds.components[0].split('/').slice(0, -1).join('/')})`);
         if (ds.sourceCounts.length) console.log(`출처(토큰 수): ${ds.sourceCounts.slice(0, 6).map(s => `${s.file} ${s.count}`).join(', ')}${ds.sourceCounts.length > 6 ? ` 외 ${ds.sourceCounts.length - 6}개` : ''}`);
         if (ds.mixed) console.log('주의: 여러 앱·화면의 스타일이 섞인 것 같습니다. 대상 화면의 폴더를 지정해 범위를 좁히세요.');
