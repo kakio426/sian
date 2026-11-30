@@ -131,3 +131,15 @@ test('a git clone install points at the clone unless --runtime is given', async 
   assert.ok((await readFile(join(s.codex, 'LOCATION.md'), 'utf8')).includes(`Repository: ${runtime}\n`));
   assert.ok((await readdir(runtime)).includes('server.mjs'));
 });
+
+test('Claude Code plugin and marketplace manifests stay in step with the package', async () => {
+  const pkg = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'));
+  const plugin = JSON.parse(await readFile(join(source, '.claude-plugin', 'plugin.json'), 'utf8'));
+  const market = JSON.parse(await readFile(join(source, '.claude-plugin', 'marketplace.json'), 'utf8'));
+  assert.equal(plugin.name, 'sian');
+  assert.equal(plugin.version, pkg.version, 'bump .claude-plugin/plugin.json version with package.json');
+  assert.deepEqual(market.plugins.map(p => [p.name, p.source]), [['sian', './']]);
+  const skill = await readFile(join(source, 'SKILL.md'), 'utf8');
+  assert.match(skill, /^---\nname: sian\n/);
+  await readFile(join(source, plugin.icon));
+});

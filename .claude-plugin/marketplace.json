@@ -1,0 +1,15 @@
+{
+  "name": "kakio426",
+  "description": "Plugins by kakio426: sian makes coding agents design UI as an image mock first, then build and verify it against the mock.",
+  "owner": {
+    "name": "kakio426",
+    "url": "https://github.com/kakio426"
+  },
+  "plugins": [
+    {
+      "name": "sian",
+      "source": "./",
+      "description": "Image mock first, built to match, checked against the mock. For Claude Code; the same skill installs into Codex with npx."
+    }
+  ]
+}

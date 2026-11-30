@@ -57,6 +57,16 @@ npx github:kakio426/sian
 - 다시 설치할 때 기존 파일은 `~/.agents/skill-backups`, `~/.claude/skill-backups`에 백업합니다.
 - npx로 설치하면 클릭 편집기 실행 파일은 `~/.sian/runtime`에 복사됩니다. 편집기 기록(`.local`)도 그 안에 쌓이고, 업데이트해도 지워지지 않습니다.
 
+### Claude Code 플러그인으로 설치
+
+Claude Code 2.1.275 이상에서는 플러그인으로도 설치할 수 있습니다. 업데이트를 플러그인 관리 화면에서 할 수 있습니다.
+
+```text
+/plugin install sian --marketplace kakio426/sian
+```
+
+예전 버전이면 `/plugin marketplace add kakio426/sian` 후 `/plugin install sian@kakio426`을 실행합니다. 플러그인으로 설치하면 `/sian:sian`으로 실행하고, 이름이 겹치는 다른 명령이 없으면 `/sian`도 됩니다. npx로 설치한 스킬과 플러그인을 함께 두면 `/sian`은 npx로 설치한 쪽을 가리키니 한 가지만 쓰기를 권합니다. Codex에는 플러그인이 없으므로 npx로 설치합니다.
+
 ### 설치 점검 (doctor)
 
 ```sh

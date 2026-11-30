@@ -54,6 +54,16 @@ npx github:kakio426/sian
 - Update: run the same command again. Use `npx --yes github:kakio426/sian@main` to force the latest. The installed profile is kept.
 - Check the install: `npx github:kakio426/sian doctor`
 
+### As a Claude Code plugin
+
+On Claude Code 2.1.275 or later you can install it as a plugin instead and manage updates from the plugin menu:
+
+```text
+/plugin install sian --marketplace kakio426/sian
+```
+
+On older versions run `/plugin marketplace add kakio426/sian`, then `/plugin install sian@kakio426`. A plugin install runs as `/sian:sian`, and also as `/sian` when no other command has that name. If you also installed with npx, bare `/sian` goes to the npx copy, so pick one. Codex has no plugins; use npx there.
+
 ### Image generation
 
 sian needs a real image generator.
