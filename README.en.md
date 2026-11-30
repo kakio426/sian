@@ -158,6 +158,7 @@ Details are in the Korean [README](README.md#브라우저-클릭-편집기) and 
 - Form-heavy screens gain little (see above).
 - Generated assets can look soft, and fonts won't exactly match the mock.
 - Completion checks verify that evidence exists and is consistent. Aesthetic judgement still comes from the agent looking at the real screen.
+- Operating systems: the automated tests pass on macOS, Windows and Linux. Real use was checked on macOS; using it with Codex or Claude Code on Windows and Linux has not been checked by hand yet. On Windows, comparing JPEG or WebP needs ImageMagick (`magick`) or ffmpeg.
 
 ## License
 

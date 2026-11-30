@@ -261,6 +261,7 @@ npm test
 - 시안 생성은 즉석 CSS 수정보다 오래 걸립니다. 이 도구는 절차를 자동화할 뿐, 이미지가 바로 생성된다고 약속하지 않습니다.
 - 완료 검사는 증거의 존재와 일관성을 확인합니다. 미적 품질 자체는 실제 화면을 관찰한 에이전트가 판단합니다.
 - Claude Code 터미널 CLI에서 대화가 멈춰 있을 때 `wait` 종료로 자동으로 이어지는지는 확인되지 않았습니다.
+- 운영체제: macOS, Windows, Linux에서 자동 테스트가 모두 통과합니다. 실제 사용은 macOS에서 확인했고, Windows와 Linux에서 Codex·Claude Code로 쓰는 것은 아직 사람이 직접 확인하지 않았습니다. Windows에서 JPEG·WebP를 비교하려면 ImageMagick(`magick`)이나 ffmpeg가 필요합니다.
 
 ## 라이선스
 
