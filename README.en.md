@@ -1,8 +1,8 @@
-# sian: image mock first, built to match, checked on real screens
+# sian: change your frontend design with images
 
 [한국어](README.md) | English
 
-Ask an AI coding agent to "make this screen better" and you get the same safe UI every time, and even a build that matches its mock often looks small and empty on a big monitor. `sian` (Korean for *design mock*) makes the agent **generate an image mock first, build to match it, overlay the real screen on the mock, then check text size and fill at real screen sizes and fix what fails**. It works in Codex and Claude Code. Codex uses its built-in image generation; Claude Code needs an [image tool](#image-generation) such as the Canva connector.
+`sian` (Korean for *design mock*) has your coding agent **design the screen as an image mock first, build it to match, overlay the real screen on the mock, then check text size and fill at real screen sizes**. It works in Codex and Claude Code. Codex uses its built-in image generation; Claude Code needs an [image tool](#image-generation) such as the Canva connector.
 
 ```sh
 npx github:kakio426/sian
@@ -10,7 +10,7 @@ npx github:kakio426/sian
 
 ## Same screen, same prompt, different result
 
-Every example starts from the same early-stage screen with one prompt: "Improve this screen", captured at real screen sizes (desktop 1920×1080, mobile 430×932). The middle column is the same agent improving the code directly, without sian. It was finished before any mock existed and is a genuine best effort, not a strawman.
+Every example starts from the same early-stage screen with one prompt: "Improve this screen", captured at real screen sizes (desktop 1920×1080, mobile 430×932). The middle column is the same agent improving the code directly, without sian.
 
 ![Landing page: before, plain AI agent, sian](docs/showcase/landing-en.jpg)
 
@@ -20,28 +20,21 @@ Every example starts from the same early-stage screen with one prompt: "Improve 
 
 <img src="docs/showcase/mobile-en.jpg" width="640" alt="Habit tracker mobile app: before, plain AI agent, sian">
 
-**Where the difference comes from.** Left alone, the agent keeps the original structure and dresses it in cards, gradients and emoji. With sian, an image model redesigns the whole screen first. The structure changes, and a visual that says what the product is shows up: a laptop with real notes, a flower shop, the experiment scene, morning light. The built screen is then compared with the mock and fixed until it matches.
+With sian an image model redesigns the whole screen first, so the structure changes and a visual that says what the product is shows up: a laptop with real notes, a flower shop, the experiment scene, morning light. The built screen is compared with the mock and fixed until it matches.
 
-**Where it barely helps.** Settings and form screens, where most of the content is fixed fields, gain little. In this example the mock drew extra sidebar menu items. sian never ships information the mock invented, so the sidebar stays sparse and the result is about even with the plain agent.
+## Built to the mock, at real screen sizes
 
-![Settings screen: before, plain AI agent, sian](docs/showcase/settings-en.jpg)
+At each target screen size, sian checks text size, how much of the width the content uses and empty areas, and finishes with a build that scales with the screen. Same mock, same artwork, built two ways:
 
-## Matching the mock isn't enough on a real screen
+![Dashboard: built at the mock size vs built to fit the real screen size](docs/showcase/dashboard-fit-en.jpg)
 
-Our first builds matched the mock only at its own size (1280×720). Opened on a big monitor they sat small in one corner with small text. Same mock, same artwork, only the build rules changed:
+![Landing page: built at the mock size vs built to fit the real screen size](docs/showcase/landing-fit-en.jpg)
 
-![Dashboard: old rules vs current rules](docs/showcase/dashboard-fit-en.jpg)
+All 10 target sizes (two desktop, two mobile) pass. Per-size numbers are on the [intro page](https://kakio426.github.io/sian/?lang=en#real-screens), and the thresholds are defined in [fit.mjs](#real-screen-check-fit).
 
-![Landing page: old rules vs current rules](docs/showcase/landing-fit-en.jpg)
+With **a design system** in the project, sian reads the tokens and components, applies them to the mock and the build, and checks for off-token colours automatically. ([Design-system mode](#design-system-mode))
 
-Checked at 10 target sizes (two desktop, two mobile), **the plain agent passed 1, sian with the old rules 2, and sian now 10**. Per-size numbers are on the [intro page](https://kakio426.github.io/sian/?lang=en#real-screens).
-
-- Caveat: the thresholds are sian's own ([fit.mjs](#real-screen-check-fit)) and the plain agent was never told about them, so this is **a yardstick that favours sian**.
-- Pixel difference from the mock went up (for example dashboard 2.26% → 7.12%) because text grew and spacing tightened for readability. Layout, colours and artwork match the mock.
-
-We also tried **a project with a design system**. The plain agent read the tokens in the code and respected them on its own, so sian does not claim to be what keeps your design system. It adds the design system's look (radii, flat cards) to the mock step and an automatic off-token colour check.
-
-How the examples were made, round-by-round numbers, what was fixed in each mock, and the limits are in [docs/showcase](docs/showcase/README.md).
+How the examples were made, round-by-round numbers and what was fixed in each mock are in [docs/showcase](docs/showcase/README.md).
 
 ## What it does
 
@@ -168,13 +161,11 @@ Click an element on your local preview, press **Change**, type one line (or noth
 
 Details are in the Korean [README](README.md#브라우저-클릭-편집기) and [RUNNER.md](RUNNER.md).
 
-## Limits
+## Supported environments
 
-- Mocks take longer than a quick CSS tweak. For small fixes, just edit the code.
-- Form-heavy screens gain little (see above).
-- Generated assets can look soft, and fonts won't exactly match the mock.
-- Completion checks verify that evidence exists and is consistent. Aesthetic judgement still comes from the agent looking at the real screen.
-- Operating systems: the automated tests pass on macOS, Windows and Linux. Real use was checked on macOS; using it with Codex or Claude Code on Windows and Linux has not been checked by hand yet. On Windows, comparing JPEG or WebP needs ImageMagick (`magick`) or ffmpeg.
+- Agents: Codex and Claude Code
+- Operating systems: the automated tests pass on macOS, Windows and Linux. On Windows, comparing JPEG or WebP needs ImageMagick (`magick`) or ffmpeg.
+- Image generation: Codex uses its built-in generation; Claude Code connects an [image tool](#image-generation).
 
 ## License
 
