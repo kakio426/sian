@@ -4,9 +4,10 @@
 2. 실제 생성 도구로 만든 시안을 등록한다. 구현에 필요한 이미지 자산과 출처를 확보한다.
 3. 공통 기능을 연결하여 구현하고 실제 브라우저에서 조작한다.
 4. 같은 상태와 크기의 시안/실제 화면을 `compare.mjs`(편집기에서는 `node cli.mjs compare ID AFTER`)로 비교해 나란히·겹침·차이 영역 이미지를 만든다. 차이 영역은 어디를 볼지 알려 줄 뿐 판정이 아니므로 직접 보고 차이 목록을 쓴다. 다른 화면 크기에서도 확인한다.
-5. review.example.json을 복사해 실제 결과를 작성한다. pending/open은 통과하지 않는다. 적용되지 않는 검사는 not-applicable과 구체적인 이유를 기록한다.
-6. after, comparison, adjacent 이미지를 등록한 뒤 `node cli.mjs review ID /absolute/review.json`을 실행한다. 인접 화면 자체가 없는 경우만 adjacentTone에 not-applicable 사유를 쓴다.
-7. `node cli.mjs complete ID '실제로 확인한 결과'`를 실행한다. 수정 후에는 검수를 다시 한다.
+5. 대상 화면 크기(최소 두 개)마다 캡처하고 같은 크기에서 글자 측정 코드(`node fit.mjs --snippet`)를 실행한 뒤 `node fit.mjs 캡처.png --dom dom.json --out fit.json`으로 점검한다. 통과한 fit 결과를 해당 viewports 항목의 `fit`에 넣는다. 시안 크기에만 맞춘 고정 배치, 큰 빈 영역, 작은 글자는 여기서 걸러진다.
+6. review.example.json을 복사해 실제 결과를 작성한다. pending/open은 통과하지 않는다. 적용되지 않는 검사는 not-applicable과 구체적인 이유를 기록한다.
+7. after, comparison, adjacent 이미지를 등록한 뒤 `node cli.mjs review ID /absolute/review.json`을 실행한다. 인접 화면 자체가 없는 경우만 adjacentTone에 not-applicable 사유를 쓴다.
+8. `node cli.mjs complete ID '실제로 확인한 결과'`를 실행한다. 수정 후에는 검수를 다시 한다.
 
 완료 검사는 시안·실제·비교 파일, 검수 구조, 해결되지 않은 차이, 이미지 자산 존재, 두 화면 크기, 등록된 수정 파일과 이미지의 SHA-256을 확인한다. phase done은 차단한다. 기준 시안은 생성 단계 이후 바꿀 수 없다. review가 없거나 검수 뒤 변경되면 완료와 완료 신호에 의한 자동 갱신이 발생하지 않는다.
 

@@ -106,6 +106,17 @@ node compare.mjs mock.png capture.png --out ./compare-home
 - Anti-aliasing, JPEG noise and sub-pixel shifts are ignored by default (`--shift 1`).
 - Pixel metrics tell you where to look. They are not a score or a pass verdict.
 
+## Real-screen check (fit)
+
+A screen matched perfectly to its mock can still sit small in one corner of a real monitor, or use text that is too small. `fit.mjs` takes a capture and DOM text metrics for each target size and says pass or fail.
+
+```sh
+node fit.mjs --snippet                                  # code to run in the browser for text metrics
+node fit.mjs capture-1920x1080.png --dom dom.json --out fit.json
+```
+
+Desktop thresholds: content spans at least 60% of the width, side gaps balanced within 15 points, at most 25% empty at the bottom, body text median at least 16px, at most 10% of text under 14px, nothing under 12px, no horizontal scroll. Mobile thresholds are stricter on width and slightly looser on body size. sian only counts a screen as done when every target size passes (default 1920×1080, 1366×768 and 390×844 for mobile). Text made larger than the mock to meet the floor is logged, not penalised.
+
 ## Profiles
 
 The public skill holds only general rules. Add brand, characters, your own QA harness or target screen sizes as a profile.

@@ -15,6 +15,10 @@ export function validateReview(report) {
   const seen = new Set();
   for (const v of report.viewports) {
     if (![v.width,v.height].every(n => Number.isInteger(n) && n > 0) || v.status !== 'pass' || !v.evidence?.trim()) fail('화면 크기별 검수 근거가 필요합니다.');
+    const fit = v.fit;
+    if (!fit || fit.tool !== 'sian-fit' || fit.width !== v.width || fit.height !== v.height) fail(`${v.width}x${v.height}: 같은 크기의 fit 점검 결과(node fit.mjs)가 필요합니다.`);
+    if (!fit.text) fail(`${v.width}x${v.height}: fit 점검에 글자 크기 측정(--dom)이 필요합니다.`);
+    if (fit.status !== 'pass') fail(`${v.width}x${v.height}: fit 점검 미통과 - ${(fit.problems || []).join(' · ')}`);
     seen.add(v.width + 'x' + v.height);
   }
   if (seen.size < 2) fail('동일한 화면 크기를 중복 기록할 수 없습니다.');
