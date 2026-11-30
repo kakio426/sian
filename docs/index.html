@@ -246,37 +246,6 @@
 
 <section>
   <div class="wrap">
-    <h2><span class="ko">솔직한 결과</span><span class="en">Honest results</span></h2>
-    <table>
-      <thead><tr><th><span class="ko">화면</span><span class="en">Screen</span></th><th><span class="ko">판단</span><span class="en">Verdict</span></th><th><span class="ko">시안 대비 남은 픽셀 차이</span><span class="en">Remaining pixel diff vs mock</span></th></tr></thead>
-      <tbody>
-        <tr><td><span class="ko">랜딩 페이지</span><span class="en">Landing page</span></td><td><span class="pill win"><span class="ko">확실히 나음</span><span class="en">Clear win</span></span></td><td>1.77%</td></tr>
-        <tr><td><span class="ko">관리자 대시보드</span><span class="en">Admin dashboard</span></td><td><span class="pill win"><span class="ko">확실히 나음</span><span class="en">Clear win</span></span></td><td>2.26%</td></tr>
-        <tr><td><span class="ko">초등 과학 문제</span><span class="en">Kids' science quiz</span></td><td><span class="pill win"><span class="ko">확실히 나음</span><span class="en">Clear win</span></span></td><td>2.88%</td></tr>
-        <tr><td><span class="ko">습관 기록 모바일</span><span class="en">Habit tracker (mobile)</span></td><td><span class="pill slight"><span class="ko">조금 나음</span><span class="en">Slight win</span></span></td><td>1.92%</td></tr>
-        <tr><td><span class="ko">설정 화면</span><span class="en">Settings form</span></td><td><span class="pill tie"><span class="ko">비슷함</span><span class="en">Tie</span></span></td><td>1.39%</td></tr>
-      </tbody>
-    </table>
-    <div class="honest">
-      <span class="ko"><b>알아 두면 좋은 점</b></span><span class="en"><b>Good to know</b></span>
-      <ul class="ko">
-        <li>처음 프롬프트로는 다섯 개 중 두 개만 이겼습니다. 생성 모델이 원래 화면의 브라우저 기본 파란색을 따라 했고, 미리보기 자리에 회색 막대를 그렸기 때문입니다. 고친 과정은 <a href="https://github.com/kakio426/sian/tree/main/docs/showcase">docs/showcase</a>에 있습니다.</li>
-        <li>설정·폼처럼 정해진 항목이 대부분인 화면은 효과가 작습니다. 버튼 색 하나 바꾸는 일에는 쓰지 마세요.</li>
-        <li>디자인 시스템이 있는 프로젝트에서도 시험했습니다. 그냥 AI도 코드의 토큰을 스스로 읽고 지켰으므로, sian이 "디자인 시스템을 지켜 준다"고 말하지는 않습니다. sian은 시안 단계에서 디자인 시스템의 모양을 반영하고 토큰 밖 색을 자동으로 점검하는 보조 기능을 더합니다.</li>
-        <li>픽셀 차이는 어디를 볼지 알려 주는 보조 지표이지 점수가 아닙니다. 화면 다섯 개, 고정 크기에서 나온 예시입니다.</li>
-      </ul>
-      <ul class="en">
-        <li>The first base prompt won only 2 of 5. The image model copied browser-default blue from the reference capture and drew placeholder bars. The fix is in <a href="https://github.com/kakio426/sian/tree/main/docs/showcase">docs/showcase</a>.</li>
-        <li>Form-heavy screens gain little. Don't use it to change a button color.</li>
-        <li>We also tried a project with a design system. The plain agent read the tokens in the code and respected them on its own, so sian does not claim to be what keeps the design system. It adds the design system's look to the mock step and an automatic off-token colour check.</li>
-        <li>Pixel diff tells you where to look, not a score. Five screens at fixed sizes, not a benchmark.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
     <h2><span class="ko">바로 써 보기</span><span class="en">Try it</span></h2>
     <div class="use">
       <div class="card">
