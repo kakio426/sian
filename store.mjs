@@ -112,7 +112,7 @@ export class Store {
   }
   public(job) {
     if(!job)return null;
-    const {snapshots,artifacts,review,...data}=job;
+    const {snapshots,artifacts,review,pendingDelivery,...data}=job;
     return {...data,artifacts:Object.fromEntries(Object.entries(artifacts).map(([k,p])=>[k,`/artifacts/${job.id}/${p.split('/').pop()}`])),changedFiles:snapshots.map(f=>relative(this.config.project,f.path))};
   }
 }

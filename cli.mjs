@@ -12,6 +12,19 @@ if(['attach','detach'].includes(cmd)){
   let html=await readFile(file,'utf8');html=html.replace(/\n?<!-- concept-loop:start -->[\s\S]*?<!-- concept-loop:end -->\n?/g,'\n');
   if(cmd==='attach')html=html.replace('</body>',`<!-- concept-loop:start -->\n<script src="${origin}/overlay.js#${creds.browser}" defer></script>\n<!-- concept-loop:end -->\n</body>`);
   await writeFile(file,html);console.log(cmd==='attach'?'편집기 연결 완료':'편집기 연결 해제');
+}else if(cmd==='wait'){
+  // wait [--timeout SEC]: block until the editor hands over a request (Claude Code), print it, exit 0. Exit 3 on timeout.
+  const all=[id,...args].filter(Boolean),t=all.indexOf('--timeout'),limit=t>=0?Number(all[t+1]):0;
+  if(t>=0&&!(limit>0))throw Error('--timeout에는 초 단위 양수가 필요합니다.');
+  if(config.agent!=='claude')throw Error('wait는 --agent claude로 실행한 편집기에서만 씁니다.');
+  const deadline=limit?Date.now()+limit*1000:Infinity;
+  for(;;){
+    const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){console.log('대기 시간이 끝났습니다. 다시 wait를 실행하세요.');process.exit(3);}
+    let next;
+    try{const r=await fetch(`${origin}/admin/next?wait=${Math.min(240,left)}`,{headers:{authorization:`Bearer ${creds.admin}`}});next=await r.json();if(!r.ok)throw Error(next.error);}
+    catch(e){if(e.cause?.code==='ECONNREFUSED')throw Error(`편집기 서버(${origin})가 꺼져 있습니다.`);throw e;}
+    if(next.id){console.log(next.message);break;}
+  }
 }else if(cmd==='compare'){
   // compare ID ACTUAL [--fit contain]: compare the registered concept with a capture, then register after/comparison/overlay/diff.
   const headers={authorization:`Bearer ${creds.admin}`,'content-type':'application/json'};
@@ -32,7 +45,7 @@ if(['attach','detach'].includes(cmd)){
   const out=resolve(args[0]||join(local,id,'generation-prompt.md'));await mkdir(dirname(out),{recursive:true});await writeFile(out,text);console.log(out);
 }else{
   const routes={review:{report:cmd==='review'?JSON.parse(await readFile(resolve(args[0]),'utf8')):undefined},ack:{},phase:{stage:args[0],message:args.slice(1).join(' ')},brief:{text:cmd==='brief'?await readFile(resolve(args[0]),'utf8'):undefined},image:{kind:args[0],path:args[1]?resolve(args[1]):undefined},snapshot:{files:args.map(p=>resolve(p))},complete:{verification:args.join(' ')}};
-  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after|comparison|overlay|diff|adjacent PATH | compare ID AFTER [--fit contain] | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
+  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('wait [--timeout SEC] | get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after|comparison|overlay|diff|adjacent PATH | compare ID AFTER [--fit contain] | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
   const response=await fetch(`${origin}/admin/jobs/${id}${cmd==='get'?'':'/'+cmd}`,{method:cmd==='get'?'GET':'POST',headers:{authorization:`Bearer ${creds.admin}`,'content-type':'application/json'},body:cmd==='get'?undefined:JSON.stringify(routes[cmd])});
   const result=await response.json();if(!response.ok)throw Error(result.error);
   if(result.snapshots)result.snapshots=result.snapshots.map(({before,...file})=>file);
