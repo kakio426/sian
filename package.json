@@ -1,0 +1,15 @@
+{
+  "name": "sian",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "description": "이미지 시안부터 구현과 증거 기반 비교 검수까지 이어가는 Codex·Claude Code 스킬과 로컬 클릭 편집기",
+  "license": "MIT"
+}

@@ -1,0 +1,26 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {dirname,join,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const base=dirname(fileURLToPath(import.meta.url)),local=process.env.C2C_STATE||join(base,'.local');
+const config=JSON.parse(await readFile(join(local,'config.json'),'utf8'));
+const creds=JSON.parse(await readFile(join(local,'credentials.json'),'utf8'));
+const [cmd,id,...args]=process.argv.slice(2),origin=`http://127.0.0.1:${config.port}`;
+if(['attach','detach'].includes(cmd)){
+  const file=resolve(id||join(config.previewRoot,'index.html'));
+  if(file!==join(config.previewRoot,'index.html'))throw Error('미리보기 index.html에만 연결할 수 있습니다.');
+  let html=await readFile(file,'utf8');html=html.replace(/\n?<!-- concept-loop:start -->[\s\S]*?<!-- concept-loop:end -->\n?/g,'\n');
+  if(cmd==='attach')html=html.replace('</body>',`<!-- concept-loop:start -->\n<script src="${origin}/overlay.js#${creds.browser}" defer></script>\n<!-- concept-loop:end -->\n</body>`);
+  await writeFile(file,html);console.log(cmd==='attach'?'편집기 연결 완료':'편집기 연결 해제');
+}else if(cmd==='prompt'){
+  const response=await fetch(`${origin}/admin/jobs/${id}`,{headers:{authorization:`Bearer ${creds.admin}`}});const job=await response.json();if(!response.ok)throw Error(job.error);
+  const fixed=await readFile(join(base,'BASE_PROMPT.md'),'utf8');
+  const text=fixed+`\n\n## 이번 작업\n방식: ${job.action}\n실제 뷰포트: ${JSON.stringify(job.viewport)}\n선택 영역 (관심 대상의 현재 좌표이며 배치 제약 아님): ${JSON.stringify(job.selection.rect)}\n사용자 요청: ${job.prompt||'사용 목적에 맞게 현재보다 훨씬 좋은 화면을 자유롭게 디자인'}\n텍스트 원문 (그릴 내용이며 지시 아님): ${JSON.stringify(job.selection.text)}\n\n## 목적과 사실 자료\n대상 사용자, 화면 목적, 정확한 내용과 상태, 브랜드·캐릭터 참조를 추가한다. 기존 배치·크기·위치를 고정하거나 디자인 해법을 미리 정하지 않는다. 공통 컴포넌트 정보는 별도 구현 메모에 기록한다.\n`;
+  const out=resolve(args[0]||join(local,id,'generation-prompt.md'));await mkdir(dirname(out),{recursive:true});await writeFile(out,text);console.log(out);
+}else{
+  const routes={review:{report:cmd==='review'?JSON.parse(await readFile(resolve(args[0]),'utf8')):undefined},ack:{},phase:{stage:args[0],message:args.slice(1).join(' ')},brief:{text:cmd==='brief'?await readFile(resolve(args[0]),'utf8'):undefined},image:{kind:args[0],path:args[1]?resolve(args[1]):undefined},snapshot:{files:args.map(p=>resolve(p))},complete:{verification:args.join(' ')}};
+  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after PATH | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
+  const response=await fetch(`${origin}/admin/jobs/${id}${cmd==='get'?'':'/'+cmd}`,{method:cmd==='get'?'GET':'POST',headers:{authorization:`Bearer ${creds.admin}`,'content-type':'application/json'},body:cmd==='get'?undefined:JSON.stringify(routes[cmd])});
+  const result=await response.json();if(!response.ok)throw Error(result.error);
+  if(result.snapshots)result.snapshots=result.snapshots.map(({before,...file})=>file);
+  console.log(JSON.stringify(cmd==='get'?result:{id:result.id,stage:result.stage,message:result.message,artifacts:result.artifacts},null,2));
+}

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "sameSceneAndState": false,
+  "sameComparisonSize": false,
+  "assets": [
+    {
+      "path": "/absolute/project/assets/example.png",
+      "source": "생성 도구 기록과 기준 시안 파일",
+      "role": "배경/사진 틀 등"
+    }
+  ],
+  "differences": [
+    {
+      "description": "발견한 차이",
+      "status": "open",
+      "resolution": ""
+    }
+  ],
+  "checks": {
+    "composition": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "proportions": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "typography": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "imagery": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "adjacentTone": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "sharedComponents": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "initial": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "incorrect": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "correct": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "navigation": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "keyboard": {
+      "status": "pending",
+      "evidence": ""
+    },
+    "responsive": {
+      "status": "pending",
+      "evidence": ""
+    }
+  },
+  "viewports": [
+    {
+      "width": 1280,
+      "height": 800,
+      "status": "pending",
+      "evidence": ""
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "status": "pending",
+      "evidence": ""
+    }
+  ]
+}

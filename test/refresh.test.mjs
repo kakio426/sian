@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const source=readFileSync(new URL('../overlay.js',import.meta.url),'utf8');
+const policy=source.slice(source.indexOf('  const refreshKey='),source.indexOf('  let polling=false;'));
+test('completion refreshes once, ignores preview/errors, and saves before reload',()=>{
+ const calls=[], storage=new Map();
+ const context=vm.createContext({endpoint:'http://localhost:18772',location:{pathname:'/',reload:()=>calls.push('reload')},window:{dispatchEvent:e=>calls.push(e.type)},Event:class{constructor(type){this.type=type}},sessionStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}});
+ vm.runInContext(policy+';globalThis.check=refreshCompleted;',context);
+ context.check({id:'a',stage:'checking',updatedAt:1});
+ context.check({id:'a',stage:'preview',updatedAt:2});
+ context.check({id:'a',stage:'error',updatedAt:3});
+ assert.deepEqual(calls,[]);
+ context.check({id:'a',stage:'done',updatedAt:4});
+ assert.deepEqual(calls,['concept-loop:before-refresh','reload']);
+ context.check({id:'a',stage:'done',updatedAt:4});
+ assert.equal(calls.length,2);
+ context.check({id:'a',stage:'undone',updatedAt:5});
+ assert.equal(calls.length,4);
+});
