@@ -73,6 +73,7 @@ The image mock is the point of sian, so it needs a real image generator. It neve
   - **Canva connector**: every example above was made with it. Connect Canva under Settings → Connectors on claude.ai and Claude Code signed in to the same account can use it. Your Canva plan may limit how many images you can generate.
   - Any other image-generation MCP server (`claude mcp add …`) works too.
   - Without one, sian stops and tells you before analysing or building anything. Hand it a mock image made elsewhere and say "build this mock" to continue.
+- Per-tool steps (getting full-size images out of Canva, supported aspect ratios, what to check with other MCPs) are in [IMAGE_TOOLS.md](IMAGE_TOOLS.md). The skill follows them.
 - Check with `npx github:kakio426/sian doctor`.
 
 ## Usage

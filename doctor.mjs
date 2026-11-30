@@ -89,6 +89,8 @@ async function checkImageTools(installed, home, cwd, results) {
     ...Object.keys(settings?.enabledPlugins || {}), ...Object.keys(plugins?.plugins || {}), ...connectors,
   ]);
   const hits = [...names].filter(n => IMAGE_HINT.test(n));
+  if (hits.some(n => /canva/i.test(n))) results.push(check(group, 'info', 'Canva는 원본 크기를 바로 주지 않음',
+    'Canva 이미지 생성은 약 200px 썸네일만 돌려줍니다. 스킬은 IMAGE_TOOLS.md의 절차(디자인에 넣었다가 PNG로 내보내기)로 원본을 받습니다. 그때 만든 디자인은 Canva 계정에 남습니다.'));
   results.push(hits.length
     ? check(group, 'ok', `Claude Code 이미지 생성 후보: ${hits.join(', ')}`, '이름으로 추정한 결과이므로 실제로 이미지를 만들 수 있는지 한 번 확인하세요.')
     : check(group, 'warn', 'Claude Code에서 이미지 생성 MCP를 찾지 못함',
