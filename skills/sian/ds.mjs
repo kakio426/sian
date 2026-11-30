@@ -20,6 +20,9 @@ const LIBRARIES = {
   tailwindcss: 'Tailwind CSS', daisyui: 'daisyUI', '@headlessui/react': 'Headless UI', 'styled-components': 'styled-components', '@emotion/react': 'Emotion',
 };
 
+// Paths in ds.json and the brief always use '/', so the same project gives the same output on Windows and elsewhere.
+const posixRel = (from, to) => relative(from, to).split('\\').join('/');
+
 // ---------- colour helpers ----------
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -152,7 +155,7 @@ export async function scan(project) {
       const css = (await readFile(file, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
       const names = new Set();
       for (const m of css.matchAll(/(?:^|[}\s,>+~])\.([A-Za-z][\w-]*)(?=[\s{,:.[>+~])/g)) names.add(m[1]);
-      if (names.size) componentClasses.push({ file: relative(root, file), classes: [...names].slice(0, 80) });
+      if (names.size) componentClasses.push({ file: posixRel(root, file), classes: [...names].slice(0, 80) });
     } catch { /* skip */ }
   }
   const tokens = { colors: [], fonts: [], radii: [], spacing: [], shadows: [], fontSizes: [] };
@@ -160,7 +163,7 @@ export async function scan(project) {
     const resolved = resolveAlias(value, out.raw);
     const kind = type === 'color' ? 'colors' : type === 'fontFamily' ? 'fonts' : classify(name, resolved);
     if (!kind) continue;
-    const entry = { name, value: resolved, source: relative(root, file) };
+    const entry = { name, value: resolved, source: posixRel(root, file) };
     if (kind === 'colors') entry.hex = toHex(resolved);
     tokens[kind].push(entry);
   }
@@ -181,7 +184,7 @@ export async function scan(project) {
   }
   return {
     tool: 'sian-ds', version: 1, project: root,
-    sources: [...sources].map(f => relative(root, f)), sourceCounts, mixed,
+    sources: [...sources].map(f => posixRel(root, f)), sourceCounts, mixed,
     libraries, components: components.slice(0, 60), componentClasses, tokens,
     found: tokens.colors.length + tokens.fonts.length > 0 || libraries.length > 0 || componentClasses.length > 0,
   };
