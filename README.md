@@ -179,14 +179,26 @@ sian은 대상 화면 크기(정보가 없으면 1920×1080, 1366×768, 모바�
 
 글자를 선택하고 **이미지로**를 누르면 그 문자열의 투명 배경 글자 이미지를 만들어 라벨을 교체합니다. 원본의 이름과 클릭 동작은 그대로 둡니다. 입력 줄의 눈 아이콘을 켜면 시안만 먼저 만들고, 우측 아래 상태에서 **이 시안으로 적용**을 눌러야 적용됩니다. **편집**을 끄거나 Escape를 누르면 원래 화면을 조작할 수 있습니다.
 
+### 화면에 편집기 붙이기
+
+어떤 웹앱이든(Next.js, Vite, React, Vue, 서버 렌더링 앱 등) 파일을 고치지 않고 붙일 수 있습니다.
+
+```sh
+node cli.mjs inject          # 붙이는 코드와 북마클릿 출력
+```
+
+- **에이전트가 붙이기**: 출력된 코드를 에이전트가 자기 브라우저 도구(Codex 브라우저, Claude Code의 브라우저 도구)로 대상 화면에서 실행합니다. 사용자가 할 일은 없습니다.
+- **직접 붙이기**: 출력된 `javascript:…` 주소를 즐겨찾기로 저장해 두고 대상 화면에서 누릅니다(북마클릿). 개발자 도구 콘솔에 코드를 붙여 넣어도 됩니다.
+- 서버를 실행할 때 준 `--url`과 같은 주소(출처)에서만 동작합니다. 페이지를 새로고침하면 다시 붙여야 합니다.
+- 페이지가 엄격한 콘텐츠 보안 정책(CSP)으로 외부 스크립트를 막으면 붙지 않습니다. 보통 개발 서버는 막지 않습니다.
+- 정적 HTML 미리보기는 예전처럼 `--preview-root`를 주고 `node cli.mjs attach`(해제는 `detach`)로 `index.html`에 직접 넣을 수도 있습니다.
+
 ### Codex
 
 ```sh
-node server.mjs --project /absolute/source \
-  --preview-root /absolute/local-preview --url http://127.0.0.1:18771/ \
+node server.mjs --project /absolute/source --url http://127.0.0.1:18771/ \
   --thread CURRENT_CODEX_THREAD_ID --port 18772
-node cli.mjs attach   # 미리보기 index.html에 편집 스크립트 연결
-node cli.mjs detach   # 연결 해제
+node cli.mjs inject   # 붙이는 코드 출력
 ```
 
 서버가 `codex queue`로 현재 채팅에 요청을 넣습니다.
@@ -197,8 +209,8 @@ Claude Code 채팅에서 `/sian 클릭 편집기 연결해줘`라고 하면 에�
 
 ```sh
 node server.mjs --agent claude --project /absolute/source \
-  --preview-root /absolute/local-preview --url http://127.0.0.1:18771/ --port 18772   # 백그라운드
-node cli.mjs attach
+  --url http://127.0.0.1:18771/ --port 18772   # 백그라운드
+node cli.mjs inject   # 출력된 코드를 브라우저 도구로 대상 화면에서 실행
 node cli.mjs wait     # 백그라운드: 요청이 오면 내용을 출력하고 끝남
 ```
 

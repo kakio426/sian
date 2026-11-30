@@ -114,3 +114,25 @@ test('wait refuses to run against a codex-mode editor', async (t) => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /--agent claude/);
 });
+
+test('inject works without a preview folder and prints a same-origin snippet and bookmarklet', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'sian-inject-'));
+  const project = join(dir, 'project'), state = join(dir, 'state');
+  await mkdir(project);
+  const port = await freePort();
+  const child = spawn(process.execPath, ['server.mjs', '--agent', 'claude', '--project', project, '--url', `${pageOrigin}/app/`, '--port', String(port), '--state', state], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  t.after(async () => { if (child.exitCode === null) { child.kill(); await once(child, 'exit'); } await rm(dir, { recursive: true, force: true }); });
+  await ready(child);
+  const creds = JSON.parse(await readFile(join(state, 'credentials.json'), 'utf8'));
+  const result = await cli(state, 'inject', '--json');
+  assert.equal(result.code, 0, result.stderr);
+  const out = JSON.parse(result.stdout);
+  assert.equal(out.url, `${pageOrigin}/app/`);
+  assert.ok(out.snippet.includes(`http://127.0.0.1:${port}/overlay.js#${creds.browser}`));
+  assert.ok(out.snippet.includes('concept-loop-editor'), 'guards against attaching twice');
+  assert.ok(!out.snippet.includes(creds.admin), 'never exposes the admin token');
+  assert.ok(out.bookmarklet.startsWith('javascript:'));
+  assert.equal(decodeURIComponent(out.bookmarklet.slice('javascript:'.length)), out.snippet);
+  const overlay = await fetch(`http://127.0.0.1:${port}/overlay.js`);
+  assert.equal(overlay.status, 200);
+});

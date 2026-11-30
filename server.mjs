@@ -16,7 +16,9 @@ try{config=JSON.parse(await readFile(join(local,'config.json'),'utf8'));}catch(e
 for(const [key,flag] of Object.entries({project:'project',previewRoot:'preview-root',url:'url',thread:'thread',port:'port',agent:'agent'}))config[key]=arg(flag,config[key]);
 config.port=Number(config.port||18772);config.agent=config.agent||'codex';
 if(!['codex','claude'].includes(config.agent))throw Error('--agent는 codex 또는 claude입니다.');
-if(!config.project||!config.previewRoot||!config.url)throw Error('--project, --preview-root, --url 설정이 필요합니다.');
+// --preview-root is only needed for `cli.mjs attach` (editing a static index.html). Injected editors work on any app.
+config.previewRoot=config.previewRoot||config.project;
+if(!config.project||!config.url)throw Error('--project, --url 설정이 필요합니다.');
 if(config.agent==='codex'&&!config.thread)throw Error('Codex 연결에는 --thread가 필요합니다.');
 if(!['127.0.0.1','localhost'].includes(new URL(config.url).hostname))throw Error('로컬 미리보기만 연결할 수 있습니다.');
 config.project=await realpath(config.project);config.previewRoot=await realpath(config.previewRoot);

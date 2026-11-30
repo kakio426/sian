@@ -131,6 +131,7 @@ Profiles can add or tighten rules but cannot weaken the image-first, evidence-ga
 
 Click an element on your local preview, press **Change**, type one line (or nothing), and the request goes to the Codex or Claude Code chat you're in. The run goes mock → code → check on the real screen. **To image** turns a selected label into a lettering image.
 
+- **Attach to any web app** (Next.js, Vite, React, Vue, server-rendered) without editing files: `node cli.mjs inject` prints a snippet and a bookmarklet. The agent runs the snippet in the page with its own browser tool, or you save the `javascript:` bookmarklet and click it on the page. It only works on the origin given in `--url`, and you re-attach after a full reload. Pages with a strict CSP that blocks external scripts can't be attached. Static HTML previews can still use `--preview-root` with `node cli.mjs attach`.
 - **Codex**: the local server posts requests into the current chat with `codex queue`.
 - **Claude Code**: start the server with `--agent claude`. The agent keeps `node cli.mjs wait` running in the background to pick requests up. In the desktop app the agent resumes automatically when a request arrives. In the terminal CLI, automatic resume from an idle chat is not documented. If it doesn't resume, say "check editor requests" and queued requests are delivered.
 

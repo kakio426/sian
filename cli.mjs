@@ -6,7 +6,14 @@ const base=dirname(fileURLToPath(import.meta.url)),local=process.env.C2C_STATE||
 const config=JSON.parse(await readFile(join(local,'config.json'),'utf8'));
 const creds=JSON.parse(await readFile(join(local,'credentials.json'),'utf8'));
 const [cmd,id,...args]=process.argv.slice(2),origin=`http://127.0.0.1:${config.port}`;
-if(['attach','detach'].includes(cmd)){
+if(cmd==='inject'){
+  // Attach the editor without touching any file: run the snippet in the page (agent browser tool, devtools) or save the bookmarklet.
+  const src=`${origin}/overlay.js#${creds.browser}`;
+  const code=`(()=>{if(document.querySelector('concept-loop-editor'))return 'sian editor already attached';const s=document.createElement('script');s.src=${JSON.stringify(src)};document.documentElement.append(s);return 'sian editor attached'})()`;
+  const bookmarklet='javascript:'+encodeURIComponent(code);
+  if(args.includes('--json')||id==='--json')console.log(JSON.stringify({url:config.url,snippet:code,bookmarklet},null,2));
+  else console.log(`대상 화면: ${config.url}\n이 주소(같은 출처)에서만 동작합니다. 페이지를 새로고침하면 다시 붙여야 합니다.\n\n[에이전트 브라우저 도구나 개발자 도구 콘솔에서 실행]\n${code}\n\n[북마클릿: 즐겨찾기 주소로 저장한 뒤 대상 화면에서 누르기]\n${bookmarklet}`);
+}else if(['attach','detach'].includes(cmd)){
   const file=resolve(id||join(config.previewRoot,'index.html'));
   if(file!==join(config.previewRoot,'index.html'))throw Error('미리보기 index.html에만 연결할 수 있습니다.');
   let html=await readFile(file,'utf8');html=html.replace(/\n?<!-- concept-loop:start -->[\s\S]*?<!-- concept-loop:end -->\n?/g,'\n');
@@ -45,7 +52,7 @@ if(['attach','detach'].includes(cmd)){
   const out=resolve(args[0]||join(local,id,'generation-prompt.md'));await mkdir(dirname(out),{recursive:true});await writeFile(out,text);console.log(out);
 }else{
   const routes={review:{report:cmd==='review'?JSON.parse(await readFile(resolve(args[0]),'utf8')):undefined},ack:{},phase:{stage:args[0],message:args.slice(1).join(' ')},brief:{text:cmd==='brief'?await readFile(resolve(args[0]),'utf8'):undefined},image:{kind:args[0],path:args[1]?resolve(args[1]):undefined},snapshot:{files:args.map(p=>resolve(p))},complete:{verification:args.join(' ')}};
-  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('wait [--timeout SEC] | get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after|comparison|overlay|diff|adjacent PATH | compare ID AFTER [--fit contain] | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
+  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('inject [--json] | wait [--timeout SEC] | get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after|comparison|overlay|diff|adjacent PATH | compare ID AFTER [--fit contain] | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
   const response=await fetch(`${origin}/admin/jobs/${id}${cmd==='get'?'':'/'+cmd}`,{method:cmd==='get'?'GET':'POST',headers:{authorization:`Bearer ${creds.admin}`,'content-type':'application/json'},body:cmd==='get'?undefined:JSON.stringify(routes[cmd])});
   const result=await response.json();if(!response.ok)throw Error(result.error);
   if(result.snapshots)result.snapshots=result.snapshots.map(({before,...file})=>file);
