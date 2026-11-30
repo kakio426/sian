@@ -1,0 +1,6 @@
+# Keep LF everywhere: the editor matches BASE_PROMPT text exactly and tests read frontmatter byte by byte.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary

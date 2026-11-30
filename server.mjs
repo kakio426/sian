@@ -1,9 +1,10 @@
 import http from 'node:http';
 import { readFile, mkdir, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { Store, atomic, terminal } from './store.mjs';
 import { callbackPrefix } from './commands.mjs';
@@ -28,6 +29,18 @@ let creds;try{creds=JSON.parse(await readFile(join(local,'credentials.json'),'ut
 const store=await new Store(local,config).init();
 const origin=new URL(config.url).origin, ownOrigin=`http://127.0.0.1:${config.port}`;
 const exec=promisify(execFile);
+// The codex command to run. Codex desktop sets CODEX_APP_RUNTIME_CLI_PATH. On Windows, `codex` is usually an npm .cmd shim,
+// which execFile cannot start, so prefer codex.exe and otherwise run the shim's JavaScript entry with node.
+function codexCommand(){
+  if(process.env.CODEX_APP_RUNTIME_CLI_PATH)return {file:process.env.CODEX_APP_RUNTIME_CLI_PATH,pre:[]};
+  if(process.platform!=='win32')return {file:'codex',pre:[]};
+  const found=(spawnSync('where',['codex'],{encoding:'utf8'}).stdout||'').split(/\r?\n/).filter(Boolean);
+  const exe=found.find(p=>/\.exe$/i.test(p));if(exe)return {file:exe,pre:[]};
+  const shim=found.find(p=>/\.(cmd|bat)$/i.test(p));
+  const js=shim&&join(dirname(shim),'node_modules','@openai','codex','bin','codex.js');
+  if(js&&existsSync(js))return {file:process.execPath,pre:[js]};
+  throw Error('codex 실행 파일을 찾지 못했습니다. CODEX_APP_RUNTIME_CLI_PATH에 codex.exe 경로를 지정하세요.');
+}
 const agentName=config.agent==='claude'?'Claude Code':'코덱스';
 const labels={queued:`${agentName}에 요청을 전달했어요`,analyzing:'현재 화면 확인 중',generating:'이미지 시안 만드는 중',preview:'시안 준비됨',implementing:'시안에 맞춰 화면 수정 중',checking:'실제 화면 확인 중',done:'적용 완료',error:'진행하지 못했어요',cancelled:'중단됨',undone:'되돌림 완료'};
 let lock=Promise.resolve();
@@ -47,7 +60,8 @@ function deliveryMessage(job,resume,cli){
 }
 async function deliverCodex(job,message){
   try {
-    const delivery=await exec(process.env.CODEX_APP_RUNTIME_CLI_PATH||'codex',['queue','--thread',config.thread,'--message',message],{cwd:config.project,timeout:30000,maxBuffer:1024*1024});
+    const codex=codexCommand();
+    const delivery=await exec(codex.file,[...codex.pre,'queue','--thread',config.thread,'--message',message],{cwd:config.project,timeout:30000,maxBuffer:1024*1024});
     job.deliveryReceipt=delivery.stdout.trim().slice(0,1000);
     await serial(async()=>{job.dispatchedAt=Date.now();await store.save(job);});
   }catch(e){await serial(async()=>{if(job.stage==='queued'||job.stage==='preview')await store.phase(job,'error','코덱스 연결 실패: '+String(e.stderr||e.message).slice(0,500));});}
@@ -88,10 +102,10 @@ const server=http.createServer(async(req,res)=>{
     const admin=token===creds.admin&&!from;
     if(!admin&&token!==creds.browser){json(res,401,{error:'편집기 연결을 다시 열어 주세요.'});return;}
     if(req.method==='GET'&&url.pathname==='/api/state'){
-      json(res,200,{projectName:config.project.split('/').pop(),url:config.url,agent:config.agent,agentName,jobs:store.jobs.map(j=>({...store.public(j),label:labels[j.stage]}))});return;
+      json(res,200,{projectName:basename(config.project),url:config.url,agent:config.agent,agentName,jobs:store.jobs.map(j=>({...store.public(j),label:labels[j.stage]}))});return;
     }
     if(req.method==='GET'&&url.pathname.startsWith('/artifacts/')){
-      const parts=url.pathname.split('/');const job=store.get(parts[2]);const path=Object.values(job.artifacts).find(p=>p.split('/').pop()===parts[3]);
+      const parts=url.pathname.split('/');const job=store.get(parts[2]);const path=Object.values(job.artifacts).find(p=>basename(p)===parts[3]);
       if(!path)throw Error('이미지가 없습니다.');res.writeHead(200,{'content-type':path.endsWith('.png')?'image/png':path.endsWith('.webp')?'image/webp':'image/jpeg','cache-control':'no-store'});res.end(await readFile(path));return;
     }
     if(req.method==='GET'&&admin&&url.pathname==='/admin/health'){

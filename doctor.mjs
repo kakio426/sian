@@ -112,7 +112,9 @@ async function checkTools(results, env) {
     ? check('환경', 'ok', `에이전트 명령 찾음: ${agents.join(', ')}`)
     : check('환경', 'info', 'codex·claude 명령이 PATH에 없음', '데스크톱 앱만 쓰면 괜찮습니다. Codex 클릭 편집기는 codex 명령이 필요합니다.'));
   const converters = [];
-  for (const cmd of ['sips', 'magick', 'convert', 'ffmpeg']) if (await which(cmd, env)) converters.push(cmd);
+  // `convert` on Windows is a disk tool, not ImageMagick; sips exists only on macOS.
+  const candidates = process.platform === 'win32' ? ['magick', 'ffmpeg'] : process.platform === 'darwin' ? ['sips', 'magick', 'convert', 'ffmpeg'] : ['magick', 'convert', 'ffmpeg'];
+  for (const cmd of candidates) if (await which(cmd, env)) converters.push(cmd);
   results.push(converters.length
     ? check('비교 스크립트', 'ok', `PNG 외 형식 변환 가능 (${converters.join(', ')})`)
     : check('비교 스크립트', 'warn', 'JPEG·WebP 변환 도구 없음: PNG만 비교 가능', '', 'ImageMagick 또는 ffmpeg 설치, 또는 캡처를 PNG로 저장'));

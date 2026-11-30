@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile, rename, realpath, stat, unlink, copyFile } from 'node:fs/promises';
-import { resolve, dirname, relative, isAbsolute, join } from 'node:path';
+import { resolve, dirname, relative, isAbsolute, join, basename } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 
 import {validateReview} from './quality.mjs';
@@ -49,9 +49,9 @@ export class Store {
     const absolute=resolve(path);
     let actual;
     try { actual=await realpath(absolute); }
-    catch(e) { if(e.code!=='ENOENT') throw e; actual=join(await realpath(dirname(absolute)),absolute.split('/').pop()); }
+    catch(e) { if(e.code!=='ENOENT') throw e; actual=join(await realpath(dirname(absolute)),basename(absolute)); }
     const roots=await Promise.all([this.config.project,this.config.previewRoot].map(p=>realpath(p)));
-    if(!roots.some(root=>{const rel=relative(root,actual);return rel && !rel.startsWith('..')&&!isAbsolute(rel)&&!rel.split('/').some(x=>['.git','.local','.aws'].includes(x));})) throw Error('연결된 소스 범위 밖의 파일입니다.');
+    if(!roots.some(root=>{const rel=relative(root,actual);return rel && !rel.startsWith('..')&&!isAbsolute(rel)&&!rel.split(/[\\/]/).some(x=>['.git','.local','.aws'].includes(x));})) throw Error('연결된 소스 범위 밖의 파일입니다.');
     return absolute;
   }
   async snapshot(job, files) {
@@ -113,6 +113,6 @@ export class Store {
   public(job) {
     if(!job)return null;
     const {snapshots,artifacts,review,pendingDelivery,...data}=job;
-    return {...data,artifacts:Object.fromEntries(Object.entries(artifacts).map(([k,p])=>[k,`/artifacts/${job.id}/${p.split('/').pop()}`])),changedFiles:snapshots.map(f=>relative(this.config.project,f.path))};
+    return {...data,artifacts:Object.fromEntries(Object.entries(artifacts).map(([k,p])=>[k,`/artifacts/${job.id}/${basename(p)}`])),changedFiles:snapshots.map(f=>relative(this.config.project,f.path))};
   }
 }

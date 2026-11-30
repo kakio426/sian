@@ -2,10 +2,12 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {compareImages,summarize} from './compare.mjs';
-const base=dirname(fileURLToPath(import.meta.url)),local=process.env.C2C_STATE||join(base,'.local');
+// State folder: --state PATH (works in every shell, used on Windows) or C2C_STATE, else .local next to this file.
+const argv=process.argv.slice(2),stateAt=argv.indexOf('--state'),stateArg=stateAt>=0?argv.splice(stateAt,2)[1]:undefined;
+const base=dirname(fileURLToPath(import.meta.url)),local=resolve(stateArg||process.env.C2C_STATE||join(base,'.local'));
 const config=JSON.parse(await readFile(join(local,'config.json'),'utf8'));
 const creds=JSON.parse(await readFile(join(local,'credentials.json'),'utf8'));
-const [cmd,id,...args]=process.argv.slice(2),origin=`http://127.0.0.1:${config.port}`;
+const [cmd,id,...args]=argv,origin=`http://127.0.0.1:${config.port}`;
 if(cmd==='inject'){
   // Attach the editor without touching any file: run the snippet in the page (agent browser tool, devtools) or save the bookmarklet.
   const src=`${origin}/overlay.js#${creds.browser}`;

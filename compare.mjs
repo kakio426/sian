@@ -177,11 +177,12 @@ async function convertToPng(path) {
   const dir = await mkdtemp(join(tmpdir(), 'sian-compare-'));
   const out = join(dir, 'converted.png');
   const attempts = [
-    ['sips', ['-s', 'format', 'png', path, '--out', out]],
+    process.platform === 'darwin' && ['sips', ['-s', 'format', 'png', path, '--out', out]],
     ['magick', [path, out]],
-    ['convert', [path, out]],
+    // On Windows `convert` is the system's FAT-to-NTFS disk tool, never ImageMagick: do not run it there.
+    process.platform !== 'win32' && ['convert', [path, out]],
     ['ffmpeg', ['-loglevel', 'error', '-y', '-i', path, out]],
-  ];
+  ].filter(Boolean);
   try {
     for (const [cmd, args] of attempts) {
       const result = spawnSync(cmd, args, { encoding: 'utf8' });
