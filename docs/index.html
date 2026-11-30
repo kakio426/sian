@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sian: 그림으로 먼저 디자인하고, 그 그림대로 만듭니다</title>
+<meta name="description" content="AI 코딩 에이전트가 화면을 이미지 시안으로 먼저 디자인하고, 그대로 구현한 뒤, 시안과 겹쳐 비교해 고치게 하는 Codex·Claude Code 스킬">
+<meta property="og:title" content="sian: design it as a picture first, then build exactly that">
+<meta property="og:description" content="A Codex and Claude Code skill: image mock first, built to match, checked against the mock.">
+<meta property="og:image" content="https://kakio426.github.io/sian/showcase/landing-en.jpg">
+<style>
+  :root {
+    --bg: #f7f5f0; --paper: #fffdf9; --ink: #1c1f1a; --muted: #5f655b; --line: #e3ded3;
+    --green: #2f6b45; --green-soft: #e7f0e8; --plain: #6b7280; --radius: 14px;
+    --serif: "Iowan Old Style", "Apple Garamond", Georgia, "AppleMyungjo", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  body[data-lang="ko"] { word-break: keep-all; overflow-wrap: anywhere; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  [data-lang="en"] .ko, [data-lang="ko"] .en { display: none !important; }
+
+  header.top { display: flex; align-items: center; gap: 20px; padding: 22px 0; }
+  .brand { font-family: var(--serif); font-size: 26px; font-weight: 700; letter-spacing: -.5px; text-decoration: none; }
+  .brand span { color: var(--green); }
+  header.top nav { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; }
+  header.top nav a { text-decoration: none; color: var(--muted); }
+  header.top nav a:hover { color: var(--ink); }
+  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; overflow: hidden; background: var(--paper); }
+  .lang button { border: 0; background: none; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .hero { padding: 40px 0 28px; display: grid; grid-template-columns: 1fr; gap: 28px; }
+  .hero h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 5vw, 58px); line-height: 1.12; letter-spacing: -1px; margin: 0; max-width: 18ch; }
+  .hero h1 em { font-style: normal; color: var(--green); }
+  .hero p.lead { font-size: 19px; color: var(--muted); max-width: 640px; margin: 0; }
+  .install { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .cmd { display: inline-flex; align-items: center; gap: 12px; background: var(--ink); color: #f4f1ea; border-radius: 10px; padding: 12px 14px 12px 18px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; }
+  .cmd button { border: 1px solid rgba(255,255,255,.25); background: transparent; color: #f4f1ea; border-radius: 7px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+  .cmd button:focus-visible, .lang button:focus-visible, .tabs button:focus-visible, .views button:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  .gh { font-size: 15px; color: var(--muted); }
+
+  /* drag comparison */
+  .compare { position: relative; border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 40px rgba(28,31,26,.14); background: #fff; aspect-ratio: 16 / 9; user-select: none; }
+  .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .compare .after { clip-path: inset(0 0 0 var(--pos, 50%)); }
+  .compare .handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 3px; margin-left: -1.5px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); pointer-events: none; }
+  .compare .handle::after { content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .compare .label { position: absolute; top: 14px; padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(0,0,0,.12); pointer-events: none; }
+  .compare .label.l { left: 14px; color: var(--plain); } .compare .label.r { right: 14px; color: var(--green); }
+  .compare input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .compare-note { font-size: 14px; color: var(--muted); margin: 10px 2px 0; }
+
+  section { padding: 56px 0; }
+  h2 { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 36px); letter-spacing: -.5px; margin: 0 0 10px; line-height: 1.2; }
+  .sub { color: var(--muted); max-width: 720px; margin: 0 0 26px; font-size: 17px; }
+
+  .gallery { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tabs button, .views button { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; color: var(--ink); }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 22px; align-items: start; }
+  .shot { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 18px rgba(28,31,26,.1); display: grid; place-items: center; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .shot.portrait img { width: auto; max-height: 620px; }
+  .views { display: flex; flex-direction: column; gap: 8px; }
+  .views button { text-align: left; border-radius: 10px; padding: 10px 14px; }
+  .views button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .views button[data-view="b"][aria-pressed="true"] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); color: var(--green); font-weight: 700; }
+  .verdict { margin-top: 14px; padding: 14px 16px; border-radius: 10px; background: var(--bg); font-size: 15px; }
+  .verdict b { display: block; margin-bottom: 4px; }
+  .verdict.win b { color: var(--green); }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: s; }
+  .step { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 6px; font-size: 17px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  .proof { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  figure { margin: 0; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  figure img { width: 100%; display: block; }
+  figcaption { padding: 10px 14px; font-size: 14px; color: var(--muted); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 15px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--muted); font-weight: 600; background: #faf8f3; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .pill.win { background: var(--green-soft); color: var(--green); } .pill.slight { background: #eef3ea; color: #4f6b3c; } .pill.tie { background: #efede8; color: #6b665c; }
+  .honest { margin-top: 18px; padding: 16px 18px; border-left: 4px solid #b98a2e; background: var(--paper); border-radius: 10px; font-size: 15px; }
+  .honest ul { margin: 6px 0 0; padding-left: 20px; }
+
+  .use { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h3 { margin: 0 0 10px; font-size: 18px; }
+  pre { margin: 0; background: var(--ink); color: #f4f1ea; border-radius: 10px; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.7; }
+  .card p { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+
+  footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); margin-top: 20px; }
+
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: 1fr; } .views { flex-direction: row; flex-wrap: wrap; }
+    .steps { grid-template-columns: 1fr 1fr; } .proof, .use { grid-template-columns: 1fr; }
+    header.top nav a.hide-sm { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body data-lang="ko">
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">si<span>a</span>n</a>
+    <nav>
+      <a class="hide-sm" href="#examples"><span class="ko">예시</span><span class="en">Examples</span></a>
+      <a class="hide-sm" href="#how"><span class="ko">작동 방식</span><span class="en">How it works</span></a>
+      <a href="https://github.com/kakio426/sian">GitHub</a>
+      <span class="lang" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+      </span>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1><span class="ko">그림으로 먼저 디자인하고, <em>그 그림대로</em> 만듭니다</span><span class="en">Design it as a picture first, then <em>build exactly that</em></span></h1>
+    <p class="lead">
+      <span class="ko">AI 코딩 에이전트에게 화면을 맡기면 결과가 다 비슷해집니다. sian은 에이전트가 이미지 시안을 먼저 만들고, 그 시안대로 구현한 뒤, 실제 화면을 시안과 겹쳐 비교해 차이를 고치게 합니다. Codex와 Claude Code에서 씁니다.</span>
+      <span class="en">Ask an AI coding agent to improve a screen and you get the same safe UI every time. sian makes the agent generate an image mock first, build the screen to match, then overlay the real screen on the mock and fix the differences. Works in Codex and Claude Code.</span>
+    </p>
+    <div class="install">
+      <span class="cmd"><code>npx github:kakio426/sian</code><button type="button" id="copy"><span class="ko">복사</span><span class="en">Copy</span></button></span>
+      <a class="gh" href="https://github.com/kakio426/sian"><span class="ko">GitHub에서 보기 · MIT</span><span class="en">View on GitHub · MIT</span></a>
+    </div>
+
+    <div>
+      <div class="compare" id="hero-compare" style="--pos:50%">
+        <img src="img/landing-a.jpg" alt="" class="before-img">
+        <img src="img/landing-b.jpg" alt="" class="after">
+        <span class="handle" aria-hidden="true"></span>
+        <span class="label l"><span class="ko">그냥 AI</span><span class="en">Plain AI agent</span></span>
+        <span class="label r">sian</span>
+        <input type="range" min="0" max="100" value="50" aria-label="그냥 AI와 sian 결과 비교 위치">
+      </div>
+      <p class="compare-note"><span class="ko">같은 화면에 "Improve this screen" 한 마디. 손잡이를 좌우로 끌어 비교해 보세요.</span><span class="en">Same screen, one prompt: "Improve this screen". Drag to compare.</span></p>
+    </div>
+  </div>
+</div>
+
+<section id="examples">
+  <div class="wrap">
+    <h2><span class="ko">같은 요청, 다른 결과</span><span class="en">Same prompt, different result</span></h2>
+    <p class="sub">
+      <span class="ko">개발 초기 화면 다섯 개에 똑같이 "이 화면 개선해줘"라고만 요청했습니다. "그냥 AI"는 같은 에이전트가 sian 없이 코드로 바로 개선한 결과로, 시안을 보기 전에 최선을 다해 만들었습니다.</span>
+      <span class="en">Five early-stage screens, one prompt each. "Plain AI agent" is the same agent improving the code directly, finished before any mock existed, and a genuine best effort.</span>
+    </p>
+    <div class="gallery">
+      <div class="tabs" role="tablist" aria-label="Examples" id="tabs"></div>
+      <div class="stage">
+        <div class="shot" id="shot"><img id="shot-img" alt=""></div>
+        <div>
+          <div class="views" role="group" aria-label="View" id="views">
+            <button type="button" data-view="before"><span class="ko">원래 화면</span><span class="en">Before</span></button>
+            <button type="button" data-view="a"><span class="ko">그냥 AI에게 맡김</span><span class="en">Plain AI agent</span></button>
+            <button type="button" data-view="b"><span class="ko">sian: 시안 먼저, 그대로 구현</span><span class="en">sian: mock first, built to match</span></button>
+          </div>
+          <div class="verdict" id="verdict"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2><span class="ko">예쁜 그림에서 끝나지 않습니다</span><span class="en">The mock actually ships</span></h2>
+    <p class="sub"><span class="ko">시안을 만드는 도구는 많습니다. sian은 그 시안이 실제로 작동하는 화면이 될 때까지 갑니다.</span><span class="en">Plenty of tools make mocks. sian keeps going until the mock is a working screen.</span></p>
+    <div class="steps">
+      <div class="step"><h3><span class="ko">시안 생성</span><span class="en">Mock</span></h3><p><span class="ko">현재 화면을 참고로, 서비스 성격이 보이는 화면 전체를 이미지로 그립니다.</span><span class="en">An image model redesigns the whole screen with a look that fits the product.</span></p></div>
+      <div class="step"><h3><span class="ko">구현</span><span class="en">Build</span></h3><p><span class="ko">그림은 시안에서 잘라 자산으로 쓰고, 글자와 버튼은 실제 HTML로 만듭니다.</span><span class="en">Illustrations become assets; text and controls are real, accessible HTML.</span></p></div>
+      <div class="step"><h3><span class="ko">겹쳐 비교</span><span class="en">Compare</span></h3><p><span class="ko">실제 화면을 시안과 겹쳐 다른 곳을 D1·D2…로 짚습니다. 의존성 없는 스크립트입니다.</span><span class="en">The real screen is overlaid on the mock and every difference gets boxed. No dependencies.</span></p></div>
+      <div class="step"><h3><span class="ko">고치고 다시</span><span class="en">Fix and repeat</span></h3><p><span class="ko">큰 차이부터 고치고 다시 비교합니다. 시안 속 오타나 지어낸 정보는 실제 문구로 바로잡습니다.</span><span class="en">Fix the biggest gaps and re-check. Typos and invented facts in the mock are corrected, never shipped.</span></p></div>
+    </div>
+    <div class="proof">
+      <figure><img src="img/landing-mock.jpg" alt="생성된 이미지 시안: 노트북에 강의 노트가 열린 랜딩 페이지"><figcaption><span class="ko">생성된 시안</span><span class="en">Generated mock</span></figcaption></figure>
+      <figure><img src="img/landing-diff.jpg" alt="시안과 실제 화면의 차이 지도"><figcaption><span class="ko">구현 후 차이 지도: 남은 빨간 부분은 대부분 글꼴 모양 차이입니다.</span><span class="en">Diff map after building: what's left is mostly font shape.</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="ko">솔직한 결과</span><span class="en">Honest results</span></h2>
+    <table>
+      <thead><tr><th><span class="ko">화면</span><span class="en">Screen</span></th><th><span class="ko">판단</span><span class="en">Verdict</span></th><th><span class="ko">시안 대비 남은 픽셀 차이</span><span class="en">Remaining pixel diff vs mock</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="ko">랜딩 페이지</span><span class="en">Landing page</span></td><td><span class="pill win"><span class="ko">확실히 나음</span><span class="en">Clear win</span></span></td><td>1.77%</td></tr>
+        <tr><td><span class="ko">관리자 대시보드</span><span class="en">Admin dashboard</span></td><td><span class="pill win"><span class="ko">확실히 나음</span><span class="en">Clear win</span></span></td><td>2.26%</td></tr>
+        <tr><td><span class="ko">초등 과학 문제</span><span class="en">Kids' science quiz</span></td><td><span class="pill win"><span class="ko">확실히 나음</span><span class="en">Clear win</span></span></td><td>2.88%</td></tr>
+        <tr><td><span class="ko">습관 기록 모바일</span><span class="en">Habit tracker (mobile)</span></td><td><span class="pill slight"><span class="ko">조금 나음</span><span class="en">Slight win</span></span></td><td>1.92%</td></tr>
+        <tr><td><span class="ko">설정 화면</span><span class="en">Settings form</span></td><td><span class="pill tie"><span class="ko">비슷함</span><span class="en">Tie</span></span></td><td>1.39%</td></tr>
+      </tbody>
+    </table>
+    <div class="honest">
+      <span class="ko"><b>알아 두면 좋은 점</b></span><span class="en"><b>Good to know</b></span>
+      <ul class="ko">
+        <li>처음 프롬프트로는 다섯 개 중 두 개만 이겼습니다. 생성 모델이 원래 화면의 브라우저 기본 파란색을 따라 했고, 미리보기 자리에 회색 막대를 그렸기 때문입니다. 고친 과정은 <a href="https://github.com/kakio426/sian/tree/main/docs/showcase">docs/showcase</a>에 있습니다.</li>
+        <li>설정·폼처럼 정해진 항목이 대부분인 화면은 효과가 작습니다. 버튼 색 하나 바꾸는 일에는 쓰지 마세요.</li>
+        <li>픽셀 차이는 어디를 볼지 알려 주는 보조 지표이지 점수가 아닙니다. 화면 다섯 개, 고정 크기에서 나온 예시입니다.</li>
+      </ul>
+      <ul class="en">
+        <li>The first base prompt won only 2 of 5. The image model copied browser-default blue from the reference capture and drew placeholder bars. The fix is in <a href="https://github.com/kakio426/sian/tree/main/docs/showcase">docs/showcase</a>.</li>
+        <li>Form-heavy screens gain little. Don't use it to change a button color.</li>
+        <li>Pixel diff tells you where to look, not a score. Five screens at fixed sizes, not a benchmark.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span class="ko">바로 써 보기</span><span class="en">Try it</span></h2>
+    <div class="use">
+      <div class="card">
+        <h3>Claude Code</h3>
+<pre>npx github:kakio426/sian --target claude
+/sian <span class="ko">이 화면 개선해줘</span><span class="en">improve this screen</span></pre>
+        <p><span class="ko">이미지 생성 MCP 서버나 커넥터를 연결해야 시안을 만들 수 있습니다.</span><span class="en">Connect an image-generation MCP server or connector so it can draw mocks.</span></p>
+      </div>
+      <div class="card">
+        <h3>Codex</h3>
+<pre>npx github:kakio426/sian --target codex
+$sian <span class="ko">이 화면 개선해줘</span><span class="en">improve this screen</span></pre>
+        <p><span class="ko">Codex의 기본 이미지 생성을 씁니다. 브라우저에서 요소를 클릭해 고치는 클릭 편집기도 함께 쓸 수 있습니다.</span><span class="en">Uses Codex's built-in image generation. The click-to-edit browser overlay works here too.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span class="ko">sian은 MIT 라이선스 오픈소스입니다. 예시의 서비스·인물·데이터는 모두 가상입니다.</span>
+    <span class="en">sian is open source under the MIT license. All services, people and data in the examples are fictional.</span>
+    · <a href="https://github.com/kakio426/sian">github.com/kakio426/sian</a>
+  </footer>
+</div>
+
+<script>
+  const examples = [
+    { id: 'landing', ko: '랜딩 페이지', en: 'Landing page', win: 'win',
+      vko: ['sian이 확실히 나음', '노트북에 실제 강의 노트가 열린 사진형 첫 화면이 제품을 바로 보여 줍니다. 그냥 AI는 깔끔하지만 흔한 2단 구성입니다.'],
+      ven: ['Clear win for sian', 'A photo-style hero with real lecture notes on a laptop shows the product at a glance. The plain agent made a tidy but familiar two-column layout.'] },
+    { id: 'dashboard', ko: '관리자 대시보드', en: 'Admin dashboard', win: 'win',
+      vko: ['sian이 확실히 나음', '꽃 그림, 세리프 로고, 분홍 톤으로 꽃집다운 관리자 화면이 됐습니다. 그냥 AI는 어디서 본 관리자 화면입니다.'],
+      ven: ['Clear win for sian', 'Florals, a serif logo and a pink palette make it feel like a flower shop. The plain agent produced a generic admin panel.'] },
+    { id: 'quiz', ko: '초등 과학 문제', en: 'Kids’ science quiz', win: 'win',
+      vko: ['sian이 확실히 나음', '실험 상황(창가 화분과 어두운 상자 속 화분)을 그림으로 보여 줘서 글을 다 읽기 전에 상황이 보입니다.'],
+      ven: ['Clear win for sian', 'The experiment (a pot by the window vs. one in a dark box) is shown as a picture, so students see the setup before reading.'] },
+    { id: 'mobile', ko: '습관 기록 모바일', en: 'Habit tracker (mobile)', win: 'slight', portrait: true,
+      vko: ['sian이 조금 나음', '아침 햇살 장면과 초록 톤으로 앱의 분위기가 생겼습니다. 진행 상황은 그냥 AI의 큰 링이 더 한눈에 보입니다.'],
+      ven: ['Slight win for sian', 'A morning-light scene and one green palette give the app a mood. The plain agent’s big progress ring reads faster, though.'] },
+    { id: 'settings', ko: '설정 화면', en: 'Settings form', win: 'tie',
+      vko: ['비슷함', '폼 위주라 새 구조를 제안할 여지가 적습니다. 시안이 메뉴를 더 그렸지만 sian은 지어낸 정보를 넣지 않아 사이드바가 비어 보입니다.'],
+      ven: ['Tie', 'Mostly fixed fields, so there’s little to redesign. The mock drew extra menu items, but sian never ships invented content, so the sidebar stays sparse.'] },
+  ];
+  const state = { ex: 0, view: 'b' };
+  const lang = () => document.body.dataset.lang;
+  const tabs = document.getElementById('tabs');
+  examples.forEach((ex, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab'); b.dataset.i = i;
+    b.innerHTML = `<span class="ko">${ex.ko}</span><span class="en">${ex.en}</span>`;
+    b.addEventListener('click', () => { state.ex = i; render(); });
+    tabs.append(b);
+  });
+  document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => { state.view = b.dataset.view; render(); }));
+  function render() {
+    const ex = examples[state.ex];
+    tabs.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', String(i === state.ex)));
+    document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === state.view)));
+    const img = document.getElementById('shot-img');
+    img.src = `img/${ex.id}-${state.view}.jpg`;
+    const viewName = { before: ['원래 화면', 'Before'], a: ['그냥 AI에게 맡긴 결과', 'Plain AI agent'], b: ['sian 결과', 'sian'] }[state.view];
+    img.alt = lang() === 'ko' ? `${ex.ko}: ${viewName[0]}` : `${ex.en}: ${viewName[1]}`;
+    document.getElementById('shot').classList.toggle('portrait', !!ex.portrait);
+    const v = lang() === 'ko' ? ex.vko : ex.ven;
+    const verdict = document.getElementById('verdict');
+    verdict.className = 'verdict' + (ex.win === 'win' ? ' win' : '');
+    verdict.innerHTML = `<b>${v[0]}</b>${v[1]}`;
+  }
+  // preload
+  examples.forEach(ex => ['before', 'a', 'b'].forEach(v => { const i = new Image(); i.src = `img/${ex.id}-${v}.jpg`; }));
+
+  const compare = document.getElementById('hero-compare');
+  compare.querySelector('input').addEventListener('input', e => compare.style.setProperty('--pos', e.target.value + '%'));
+
+  function setLang(l) {
+    document.body.dataset.lang = l; document.documentElement.lang = l;
+    document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
+    compare.querySelector('input').setAttribute('aria-label', l === 'ko' ? '그냥 AI와 sian 결과 비교 위치' : 'Compare plain AI agent and sian');
+    try { localStorage.setItem('sian-lang', l); } catch {}
+    render();
+  }
+  document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  let initial = 'ko';
+  try { initial = localStorage.getItem('sian-lang') || (navigator.language.startsWith('ko') ? 'ko' : 'en'); } catch {}
+  if (new URLSearchParams(location.search).get('lang') === 'en') initial = 'en';
+  setLang(initial);
+
+  document.getElementById('copy').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    try { await navigator.clipboard.writeText('npx github:kakio426/sian'); } catch { return; }
+    const old = btn.innerHTML; btn.textContent = lang() === 'ko' ? '복사됨' : 'Copied';
+    setTimeout(() => { btn.innerHTML = old; }, 1500);
+  });
+</script>
+</body>
+</html>
