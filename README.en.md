@@ -1,0 +1,122 @@
+# sian: design it as a picture first, then build exactly that
+
+[한국어](README.md) | English
+
+Ask an AI coding agent to "make this screen better" and you get the same safe UI every time. `sian` (Korean for *design mock*) makes the agent **generate an image mock first, build the screen to match it, then overlay the real screen on the mock and fix the differences**. It works in Codex and Claude Code.
+
+```sh
+npx github:kakio426/sian
+```
+
+## Same screen, same prompt, different result
+
+Every example starts from the same early-stage screen with one prompt: "Improve this screen". The middle column is the same agent improving the code directly, without sian. It was finished before any mock existed and is a genuine best effort, not a strawman.
+
+![Landing page: before, plain AI agent, sian](docs/showcase/landing-en.jpg)
+
+![Flower shop admin dashboard: before, plain AI agent, sian](docs/showcase/dashboard-en.jpg)
+
+![Elementary science quiz: before, plain AI agent, sian](docs/showcase/quiz-en.jpg)
+
+<img src="docs/showcase/mobile-en.jpg" width="640" alt="Habit tracker mobile app: before, plain AI agent, sian">
+
+**Where the difference comes from.** Left alone, the agent keeps the original structure and dresses it in cards, gradients and emoji. With sian, an image model redesigns the whole screen first. The structure changes, and a visual that says what the product is shows up: a laptop with real notes, a flower shop, the experiment scene, morning light. The built screen is then matched to the mock to roughly 2% pixel difference.
+
+**Where it barely helps.** Settings and form screens, where most of the content is fixed fields, gain little. In this example the mock drew extra sidebar menu items. sian never ships information the mock invented, so the sidebar stays sparse and the result is about even with the plain agent.
+
+![Settings screen: before, plain AI agent, sian](docs/showcase/settings-en.jpg)
+
+How the examples were made, round-by-round numbers, what was fixed in each mock, and the limits are in [docs/showcase](docs/showcase/README.md).
+
+## What it does
+
+- Run it with no request and it analyses the current screen and proposes its own redesign. Add a request and it follows that.
+- After the mock, it picks how to build it: **scene image**, **separated assets**, or **UI-first**. Pictures stay pictures, and text and controls are real, accessible HTML.
+- Typos, garbled letters and invented facts in the mock are corrected to the real copy and logged.
+- Completion is evidence-gated. It needs a side-by-side, an overlay and a resolved difference list against a scored rubric with per-item minimums. "Looks done" is not done.
+- For screens students operate directly, it also checks student usability: the first action, answers vs. navigation, no early answer reveal, and feedback.
+
+## Install
+
+Requires Node 20+.
+
+```sh
+npx github:kakio426/sian
+```
+
+| Tool | Installed to | Run |
+|---|---|---|
+| Codex | `~/.agents/skills/sian` | `$sian improve this screen` |
+| Claude Code | `~/.claude/skills/sian` | `/sian improve this screen` |
+
+- One tool only: `npx github:kakio426/sian --target claude` (or `--target codex`)
+- With team rules: `npx github:kakio426/sian --profile ./our-team.md`
+- Update: run the same command again. Use `npx --yes github:kakio426/sian@main` to force the latest. The installed profile is kept.
+- Check the install: `npx github:kakio426/sian doctor`
+
+### Image generation
+
+sian needs a real image generator.
+
+- **Codex**: uses its built-in image generation.
+- **Claude Code**: connect an image-generation MCP server or connector. Without one, sian says so instead of pretending.
+
+## Usage
+
+```text
+/sian                          # improve the current screen (mock → build → compare)
+/sian make the home page warmer  # follow a specific request
+/sian mock only                # stop after the image mock and wait
+/sian build this mock          # implement an approved mock
+/sian turn this title into an image   # replace a label with a transparent lettering image
+```
+
+In Codex use `$sian` instead of `/sian`.
+
+## Compare script
+
+`compare.mjs` turns a mock and a capture into evidence. It has no dependencies. It reads PNG directly and converts JPEG/WebP with sips, ImageMagick or ffmpeg.
+
+```sh
+node compare.mjs mock.png capture.png --out ./compare-home
+```
+
+| Output | What it is |
+|---|---|
+| `side-by-side.png` | mock (left) and real screen (right) at the same size |
+| `overlay.png` | semi-transparent overlay |
+| `diff.png` | changed pixels in red, difference regions boxed as D1, D2… |
+| `report.json` | input/output SHA-256, compared size, region positions and sizes (px and %), brightness direction, draft difference entries |
+
+- If the aspect ratios differ by more than 1%, it stops with exit code 2 instead of stretching or cropping. Use `--fit contain` only when letterboxing is acceptable.
+- Anti-aliasing, JPEG noise and sub-pixel shifts are ignored by default (`--shift 1`).
+- Pixel metrics tell you where to look. They are not a score or a pass verdict.
+
+## Profiles
+
+The public skill holds only general rules. Add brand, characters, your own QA harness or target screen sizes as a profile.
+
+1. Install profile: `--profile ./my-team.md` is stored as `PROFILE.md` in the skill folder and survives updates.
+2. Project profile: `.sian/PROFILE.md` in the target repo applies to that project and wins over the install profile.
+
+Profiles can add or tighten rules but cannot weaken the image-first, evidence-gated core. See [examples/PROFILE.example.md](examples/PROFILE.example.md).
+
+## Click editor
+
+Click an element on your local preview, press **Change**, type one line (or nothing), and the request goes to the Codex or Claude Code chat you're in. The run goes mock → code → check on the real screen. **To image** turns a selected label into a lettering image.
+
+- **Codex**: the local server posts requests into the current chat with `codex queue`.
+- **Claude Code**: start the server with `--agent claude`. The agent keeps `node cli.mjs wait` running in the background to pick requests up. In the desktop app the agent resumes automatically when a request arrives. In the terminal CLI, automatic resume from an idle chat is not documented. If it doesn't resume, say "check editor requests" and queued requests are delivered.
+
+Details are in the Korean [README](README.md#브라우저-클릭-편집기) and [RUNNER.md](RUNNER.md).
+
+## Limits
+
+- Mocks take longer than a quick CSS tweak. For small fixes, just edit the code.
+- Form-heavy screens gain little (see above).
+- Generated assets can look soft, and fonts won't exactly match the mock.
+- Completion checks verify that evidence exists and is consistent. Aesthetic judgement still comes from the agent looking at the real screen.
+
+## License
+
+MIT

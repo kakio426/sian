@@ -9,7 +9,7 @@ export const GENERATED_FILES = ['LOCATION.md', 'PROFILE.md'];
 
 // Everything the click editor and skill need at run time (tests excluded). Must match package.json "files".
 export const RUNTIME_FILES = [
-  'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'DESIGN.md', 'VERIFICATION.md',
+  'package.json', 'LICENSE', 'README.md', 'README.en.md', 'AGENTS.md', 'DESIGN.md', 'VERIFICATION.md',
   'SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json',
   'cli.mjs', 'commands.mjs', 'compare.mjs', 'doctor.mjs', 'install-skill.mjs', 'manifest.mjs', 'overlay.js', 'quality.mjs',
   'server.mjs', 'store.mjs', 'student-screen-review.mjs', 'examples/PROFILE.example.md',
