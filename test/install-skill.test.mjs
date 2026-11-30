@@ -15,7 +15,7 @@ async function setup(t) {
   const root = join(workspace, 'repo with spaces');
   const home = join(workspace, 'new user');
   await mkdir(root, { recursive: true });
-  for (const file of [...files, 'install-skill.mjs', 'cli.mjs']) await cp(join(source, file), join(root, file));
+  for (const file of [...files, 'install-skill.mjs', 'manifest.mjs', 'doctor.mjs', 'cli.mjs']) await cp(join(source, file), join(root, file));
   const run = (...args) => spawnSync(process.execPath, [join(root, 'install-skill.mjs'), ...args], {
     cwd: workspace,
     env: { ...process.env, HOME: home, USERPROFILE: home },
@@ -82,8 +82,7 @@ test('the public skill is named sian and carries no private product names', asyn
   }
 });
 
-const installerSource = await readFile(join(source, 'install-skill.mjs'), 'utf8');
-const runtimeFiles = JSON.parse(installerSource.match(/RUNTIME_FILES = (\[[\s\S]*?\]);/)[1].replaceAll("'", '"').replace(/,\s*\]$/, ']'));
+const { RUNTIME_FILES: runtimeFiles } = await import('../manifest.mjs');
 
 async function copyPackage(dir) {
   for (const file of runtimeFiles) {

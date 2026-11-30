@@ -6,23 +6,20 @@ import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GENERATED_FILES as GENERATED, RUNTIME_FILES, SKILL, SKILL_FILES as FILES } from './manifest.mjs';
+
+// `npx github:kakio426/sian doctor` checks an existing install instead of installing.
+if (process.argv[2] === 'doctor') {
+  const { main } = await import('./doctor.mjs');
+  process.exit(await main(process.argv.slice(3)));
+}
 
 const usage = `Usage: npx github:kakio426/sian [options]   (or: node install-skill.mjs [options])
+       npx github:kakio426/sian doctor [--json]   check the install, tools and editor
 
   --target codex|claude|all  where to install the skill (default all)
   --profile PATH             add team/project rules as PROFILE.md
   --runtime DIR              copy the click-editor runtime here (default ~/.sian/runtime when run via npx)`;
-const SKILL = 'sian';
-const FILES = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs'];
-const GENERATED = ['LOCATION.md', 'PROFILE.md'];
-// Everything the click editor and skill need at run time (tests excluded). Mirrors package.json "files".
-export const RUNTIME_FILES = [
-  'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'DESIGN.md', 'VERIFICATION.md',
-  'SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json',
-  'cli.mjs', 'commands.mjs', 'compare.mjs', 'install-skill.mjs', 'overlay.js', 'quality.mjs', 'server.mjs', 'store.mjs',
-  'student-screen-review.mjs', 'examples/PROFILE.example.md',
-];
-
 function fail(message) {
   console.error(`${message}\n${usage}`);
   process.exit(1);
@@ -122,3 +119,4 @@ for (const name of targets) {
 }
 console.log(`\n시작: Codex는 $${SKILL}, Claude Code는 /${SKILL} 뒤에 원하는 수정을 적으세요. 예) /${SKILL} 이 화면 개선해줘`);
 console.log('업데이트: 같은 설치 명령을 다시 실행하세요. 설치 프로필(PROFILE.md)은 유지됩니다.');
+console.log(`점검: 이미지 생성 도구·편집기 상태는 ${runtimeDir || isEphemeral(source) ? 'npx github:kakio426/sian doctor' : `node ${join(root, 'install-skill.mjs')} doctor`}로 확인합니다.`);

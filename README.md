@@ -28,6 +28,24 @@ npx github:kakio426/sian
 - 다시 설치할 때 기존 파일은 `~/.agents/skill-backups`, `~/.claude/skill-backups`에 백업합니다.
 - npx로 설치하면 클릭 편집기 실행 파일은 `~/.sian/runtime`에 복사됩니다. 편집기 기록(`.local`)도 그 안에 쌓이고, 업데이트해도 지워지지 않습니다.
 
+### 설치 점검 (doctor)
+
+```sh
+npx github:kakio426/sian doctor
+```
+
+설치가 제대로 됐는지, 바로 쓸 수 있는지 한 번에 확인합니다.
+
+| 점검 | 내용 |
+|---|---|
+| 환경 | Node 버전, `codex`·`claude` 명령 |
+| 스킬 | Codex·Claude Code 설치 여부, 최신 버전인지, 설치 프로필, 편집기 파일 위치 |
+| 이미지 생성 | Claude Code에 이미지 생성 MCP·커넥터 후보가 있는지 (이름으로 추정) |
+| 비교 스크립트 | JPEG·WebP를 PNG로 바꿀 도구(sips, ImageMagick, ffmpeg) |
+| 클릭 편집기 | 서버 실행 여부, Claude Code `wait` 대기 여부, 쌓인 요청, 미리보기 화면 응답 |
+
+`✗`는 고쳐야 하는 문제, `!`는 주의입니다. 문제가 있으면 종료 코드 1을 돌려주고, 각 항목 아래 `→`에 해결 방법을 적어 줍니다. `--json`으로 결과를 기계가 읽는 형식으로 받을 수 있습니다. 저장소를 받아 설치했다면 `node install-skill.mjs doctor`로 실행합니다.
+
 ### 저장소를 직접 받아 설치
 
 코드를 고치거나 개발할 때는 저장소를 받아 설치합니다. 이 경우 클릭 편집기는 받은 폴더에서 실행됩니다.

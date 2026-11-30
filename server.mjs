@@ -91,6 +91,10 @@ const server=http.createServer(async(req,res)=>{
       const parts=url.pathname.split('/');const job=store.get(parts[2]);const path=Object.values(job.artifacts).find(p=>p.split('/').pop()===parts[3]);
       if(!path)throw Error('이미지가 없습니다.');res.writeHead(200,{'content-type':path.endsWith('.png')?'image/png':path.endsWith('.webp')?'image/webp':'image/jpeg','cache-control':'no-store'});res.end(await readFile(path));return;
     }
+    if(req.method==='GET'&&admin&&url.pathname==='/admin/health'){
+      const active=store.jobs.find(j=>!terminal.has(j.stage));
+      json(res,200,{agent:config.agent,agentName,url:config.url,project:config.project,waiting:waiters.length,pending:store.jobs.filter(j=>j.pendingDelivery&&!terminal.has(j.stage)).length,activeStage:active?.stage??null});return;
+    }
     if(req.method==='GET'&&admin&&url.pathname==='/admin/next'){
       const seconds=Math.max(0,Math.min(240,Number(url.searchParams.get('wait')||0)));
       json(res,200,await nextDelivery(seconds));return;
