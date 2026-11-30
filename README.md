@@ -9,12 +9,10 @@
 
 ## 설치
 
-Node 20 이상이 필요합니다.
+Node 20 이상이 필요합니다. 터미널에 한 줄이면 됩니다.
 
 ```sh
-git clone https://github.com/kakio426/sian.git
-cd sian
-node install-skill.mjs
+npx github:kakio426/sian
 ```
 
 기본값으로 두 곳에 설치합니다.
@@ -24,7 +22,21 @@ node install-skill.mjs
 | Codex | `~/.agents/skills/sian` | `$sian 이 화면 개선해줘` |
 | Claude Code | `~/.claude/skills/sian` | `/sian 이 화면 개선해줘` |
 
-한쪽에만 설치하려면 `--target codex` 또는 `--target claude`를 붙입니다. 다시 설치할 때 기존 파일은 `~/.agents/skill-backups`, `~/.claude/skill-backups`에 백업합니다. 업데이트는 `git pull` 후 설치 명령을 다시 실행하면 됩니다.
+- 한쪽에만 설치: `npx github:kakio426/sian --target claude` (또는 `--target codex`)
+- 팀 규칙 함께 설치: `npx github:kakio426/sian --profile ./우리팀.md`
+- 업데이트: 같은 명령을 다시 실행합니다. 최신 버전을 확실히 받으려면 `npx --yes github:kakio426/sian@main`을 씁니다. 설치 프로필(PROFILE.md)은 유지됩니다.
+- 다시 설치할 때 기존 파일은 `~/.agents/skill-backups`, `~/.claude/skill-backups`에 백업합니다.
+- npx로 설치하면 클릭 편집기 실행 파일은 `~/.sian/runtime`에 복사됩니다. 편집기 기록(`.local`)도 그 안에 쌓이고, 업데이트해도 지워지지 않습니다.
+
+### 저장소를 직접 받아 설치
+
+코드를 고치거나 개발할 때는 저장소를 받아 설치합니다. 이 경우 클릭 편집기는 받은 폴더에서 실행됩니다.
+
+```sh
+git clone https://github.com/kakio426/sian.git
+cd sian
+node install-skill.mjs
+```
 
 ### 이미지 생성 도구
 

@@ -1,14 +1,27 @@
 #!/usr/bin/env node
 // Install the sian skill for Codex (~/.agents/skills) and/or Claude Code (~/.claude/skills).
+// Works from a git clone (`node install-skill.mjs`) or straight from GitHub (`npx github:kakio426/sian`).
+// npx runs from a throwaway npm cache, so the click-editor runtime is then copied to ~/.sian/runtime.
 import { copyFile, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const usage = 'Usage: node install-skill.mjs [--target codex|claude|all] [--profile PATH]';
+const usage = `Usage: npx github:kakio426/sian [options]   (or: node install-skill.mjs [options])
+
+  --target codex|claude|all  where to install the skill (default all)
+  --profile PATH             add team/project rules as PROFILE.md
+  --runtime DIR              copy the click-editor runtime here (default ~/.sian/runtime when run via npx)`;
 const SKILL = 'sian';
 const FILES = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs'];
 const GENERATED = ['LOCATION.md', 'PROFILE.md'];
+// Everything the click editor and skill need at run time (tests excluded). Mirrors package.json "files".
+export const RUNTIME_FILES = [
+  'package.json', 'LICENSE', 'README.md', 'AGENTS.md', 'DESIGN.md', 'VERIFICATION.md',
+  'SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json',
+  'cli.mjs', 'commands.mjs', 'compare.mjs', 'install-skill.mjs', 'overlay.js', 'quality.mjs', 'server.mjs', 'store.mjs',
+  'student-screen-review.mjs', 'examples/PROFILE.example.md',
+];
 
 function fail(message) {
   console.error(`${message}\n${usage}`);
@@ -16,7 +29,7 @@ function fail(message) {
 }
 
 function parse(argv) {
-  const opts = { target: 'all', profile: undefined };
+  const opts = { target: 'all', profile: undefined, runtime: undefined };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -28,6 +41,8 @@ function parse(argv) {
     else if (arg.startsWith('--target=')) opts.target = arg.slice('--target='.length);
     else if (arg === '--profile') opts.profile = value();
     else if (arg.startsWith('--profile=')) opts.profile = arg.slice('--profile='.length);
+    else if (arg === '--runtime') opts.runtime = value();
+    else if (arg.startsWith('--runtime=')) opts.runtime = arg.slice('--runtime='.length);
     else if (arg === '-h' || arg === '--help') {
       console.log(usage);
       process.exit(0);
@@ -70,8 +85,30 @@ async function installTo(base, root, profile) {
   return { target, backup, profile: nextProfile !== undefined };
 }
 
+// True when this file runs from npm's npx cache, which npm may delete at any time.
+function isEphemeral(dir) {
+  const cache = process.env.npm_config_cache;
+  return dir.split(sep).includes('_npx') || Boolean(cache && dir.startsWith(resolve(cache) + sep));
+}
+
+// Copy the runtime next to its editor state (.local is never touched), so LOCATION.md stays valid.
+async function copyRuntime(from, to) {
+  for (const file of RUNTIME_FILES) {
+    await mkdir(dirname(join(to, file)), { recursive: true });
+    await copyFile(join(from, file), join(to, file));
+  }
+  const pkg = JSON.parse(await readFile(join(from, 'package.json'), 'utf8'));
+  await writeFile(join(to, '.sian-runtime.json'), JSON.stringify({ version: pkg.version, installedAt: new Date().toISOString() }, null, 2) + '\n');
+}
+
 const opts = parse(process.argv.slice(2));
-const root = dirname(fileURLToPath(import.meta.url));
+const source = dirname(fileURLToPath(import.meta.url));
+const runtimeDir = opts.runtime ? resolve(opts.runtime) : isEphemeral(source) ? join(homedir(), '.sian', 'runtime') : undefined;
+if (runtimeDir && runtimeDir !== source) {
+  await copyRuntime(source, runtimeDir);
+  console.log(`Copied click-editor runtime: ${runtimeDir}`);
+}
+const root = runtimeDir ?? source;
 const profile = opts.profile === undefined ? undefined : await readFile(resolve(opts.profile));
 const bases = { codex: join(homedir(), '.agents'), claude: join(homedir(), '.claude') };
 const targets = opts.target === 'all' ? ['codex', 'claude'] : [opts.target];
@@ -83,3 +120,5 @@ for (const name of targets) {
   if (result.profile) console.log(`  profile: ${join(result.target, 'PROFILE.md')}`);
   if (result.backup) console.log(`  backed up prior files: ${result.backup}`);
 }
+console.log(`\n시작: Codex는 $${SKILL}, Claude Code는 /${SKILL} 뒤에 원하는 수정을 적으세요. 예) /${SKILL} 이 화면 개선해줘`);
+console.log('업데이트: 같은 설치 명령을 다시 실행하세요. 설치 프로필(PROFILE.md)은 유지됩니다.');

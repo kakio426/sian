@@ -81,3 +81,54 @@ test('the public skill is named sian and carries no private product names', asyn
     assert.ok(!/[가-힣]\uBAAC/.test(text), `${file} mentions a private product`);
   }
 });
+
+const installerSource = await readFile(join(source, 'install-skill.mjs'), 'utf8');
+const runtimeFiles = JSON.parse(installerSource.match(/RUNTIME_FILES = (\[[\s\S]*?\]);/)[1].replaceAll("'", '"').replace(/,\s*\]$/, ']'));
+
+async function copyPackage(dir) {
+  for (const file of runtimeFiles) {
+    await mkdir(join(dir, file, '..'), { recursive: true });
+    await cp(join(source, file), join(dir, file));
+  }
+}
+
+test('runtime file list matches what npm packs', () => {
+  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: source, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const packed = JSON.parse(result.stdout)[0].files.map(f => f.path).sort();
+  assert.deepEqual(packed, [...runtimeFiles].sort());
+});
+
+test('running from an npx cache copies the runtime to ~/.sian/runtime and keeps editor state', async (t) => {
+  const workspace = await realpath(await mkdtemp(join(tmpdir(), 'sian npx ')));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const home = join(workspace, 'home');
+  const cached = join(workspace, '.npm', '_npx', 'abc123', 'node_modules', 'sian');
+  await copyPackage(cached);
+  const runtime = join(home, '.sian', 'runtime');
+  await mkdir(join(runtime, '.local'), { recursive: true });
+  await writeFile(join(runtime, '.local', 'jobs.json'), '[]');
+
+  const result = spawnSync(process.execPath, [join(cached, 'install-skill.mjs'), '--target', 'claude'], {
+    cwd: workspace, env: { ...process.env, HOME: home, USERPROFILE: home, npm_config_cache: '' }, encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Copied click-editor runtime/);
+  for (const file of runtimeFiles) assert.deepEqual(await readFile(join(runtime, file)), await readFile(join(cached, file)), file);
+  assert.equal(await readFile(join(runtime, '.local', 'jobs.json'), 'utf8'), '[]');
+  const location = await readFile(join(home, '.claude', 'skills', 'sian', 'LOCATION.md'), 'utf8');
+  assert.ok(location.includes(`Repository: ${runtime}\n`));
+  const help = spawnSync(process.execPath, [join(runtime, 'compare.mjs'), '--help'], { encoding: 'utf8' });
+  assert.equal(help.status, 0);
+});
+
+test('a git clone install points at the clone unless --runtime is given', async (t) => {
+  const s = await setup(t);
+  s.ok('--target', 'codex');
+  assert.ok((await readFile(join(s.codex, 'LOCATION.md'), 'utf8')).includes(`Repository: ${s.root}\n`));
+  await copyPackage(s.root);
+  const runtime = join(s.workspace, 'custom runtime');
+  s.ok('--target', 'codex', '--runtime', runtime);
+  assert.ok((await readFile(join(s.codex, 'LOCATION.md'), 'utf8')).includes(`Repository: ${runtime}\n`));
+  assert.ok((await readdir(runtime)).includes('server.mjs'));
+});
