@@ -13,7 +13,8 @@ const arg=(name,fallback)=>args.includes('--'+name)?args[args.indexOf('--'+name)
 const local=resolve(arg('state',join(base,'.local')));await mkdir(local,{recursive:true});
 let config;
 try{config=JSON.parse(await readFile(join(local,'config.json'),'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;config={};}
-for(const [key,flag] of Object.entries({project:'project',previewRoot:'preview-root',url:'url',thread:'thread',port:'port',agent:'agent'}))config[key]=arg(flag,config[key]);
+for(const [key,flag] of Object.entries({project:'project',previewRoot:'preview-root',url:'url',thread:'thread',port:'port',agent:'agent',lang:'lang'}))config[key]=arg(flag,config[key]);
+config.lang=config.lang==='en'?'en':'ko';
 config.port=Number(config.port||18772);config.agent=config.agent||'codex';
 if(!['codex','claude'].includes(config.agent))throw Error('--agent는 codex 또는 claude입니다.');
 // --preview-root is only needed for `cli.mjs attach` (editing a static index.html). Injected editors work on any app.
@@ -118,8 +119,8 @@ const server=http.createServer(async(req,res)=>{
         else if(action==='ack'){job.agentReceivedAt=Date.now();await store.save(job);}
         else if(action==='brief'){
           if(job.stage!=='generating')throw Error('시안 생성 단계에서 프롬프트를 기록하세요.');
-          const fixed=await readFile(join(base,'BASE_PROMPT.md'),'utf8');
-          if(typeof input.text!=='string'||!input.text.includes(fixed))throw Error('현재 BASE_PROMPT.md 전문을 포함하세요.');
+          const fixed=await Promise.all(['BASE_PROMPT.md','BASE_PROMPT.en.md'].map(f=>readFile(join(base,f),'utf8')));
+          if(typeof input.text!=='string'||!fixed.some(t=>input.text.includes(t)))throw Error('현재 BASE_PROMPT.md(또는 BASE_PROMPT.en.md) 전문을 포함하세요.');
           job.generationPrompt=input.text;await store.save(job);
         }
         else if(action==='image')await store.image(job,input.kind,input.path);

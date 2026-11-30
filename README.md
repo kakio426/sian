@@ -53,6 +53,7 @@ npx github:kakio426/sian
 
 - 한쪽에만 설치: `npx github:kakio426/sian --target claude` (또는 `--target codex`)
 - 팀 규칙 함께 설치: `npx github:kakio426/sian --profile ./우리팀.md`
+- 지침 언어: `--lang ko` 또는 `--lang en`. 처음 설치할 때는 시스템 언어(한국어면 ko, 그 밖에는 en)를 따르고, 이후 업데이트에서는 설치된 언어를 유지합니다. Claude Code 플러그인은 영어 지침을 씁니다. 작업 대화의 언어와는 상관없이, 에이전트는 사용자가 쓰는 언어로 답합니다.
 - 업데이트: 같은 명령을 다시 실행합니다. 최신 버전을 확실히 받으려면 `npx --yes github:kakio426/sian@main`을 씁니다. 설치 프로필(PROFILE.md)은 유지됩니다.
 - 다시 설치할 때 기존 파일은 `~/.agents/skill-backups`, `~/.claude/skill-backups`에 백업합니다.
 - npx로 설치하면 클릭 편집기 실행 파일은 `~/.sian/runtime`에 복사됩니다. 편집기 기록(`.local`)도 그 안에 쌓이고, 업데이트해도 지워지지 않습니다.

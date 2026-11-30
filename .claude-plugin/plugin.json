@@ -1,7 +1,7 @@
 {
   "name": "sian",
   "displayName": "sian",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Make your coding agent design the screen as an image mock first, build it to match, then overlay the real screen on the mock and fix the differences.",
   "author": {
     "name": "kakio426",
@@ -18,6 +18,9 @@
     "frontend",
     "visual-regression",
     "screenshot-diff"
+  ],
+  "skills": [
+    "./skills/sian"
   ],
   "icon": "./.claude-plugin/icon.png"
 }

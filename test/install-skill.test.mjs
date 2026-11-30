@@ -9,16 +9,18 @@ import test from 'node:test';
 const source = fileURLToPath(new URL('../', import.meta.url));
 const files = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs', 'fit.mjs', 'IMAGE_TOOLS.md'];
 
-async function setup(t) {
+const enFiles = ['SKILL.en.md', 'BASE_PROMPT.en.md', 'IMAGE_TOOLS.en.md', 'README.en.md'];
+
+async function setup(t, extraEnv = { LANG: 'ko_KR.UTF-8' }) {
   const workspace = await realpath(await mkdtemp(join(tmpdir(), 'sian installer ')));
   t.after(() => rm(workspace, { recursive: true, force: true }));
   const root = join(workspace, 'repo with spaces');
   const home = join(workspace, 'new user');
   await mkdir(root, { recursive: true });
-  for (const file of [...files, 'install-skill.mjs', 'manifest.mjs', 'doctor.mjs', 'cli.mjs']) await cp(join(source, file), join(root, file));
+  for (const file of [...files, ...enFiles, 'install-skill.mjs', 'manifest.mjs', 'doctor.mjs', 'cli.mjs']) await cp(join(source, file), join(root, file));
   const run = (...args) => spawnSync(process.execPath, [join(root, 'install-skill.mjs'), ...args], {
     cwd: workspace,
-    env: { ...process.env, HOME: home, USERPROFILE: home },
+    env: { ...process.env, LC_ALL: '', LC_MESSAGES: '', LANGUAGE: '', ...extraEnv, HOME: home, USERPROFILE: home },
     encoding: 'utf8',
   });
   const ok = (...args) => {
@@ -142,4 +144,53 @@ test('Claude Code plugin and marketplace manifests stay in step with the package
   const skill = await readFile(join(source, 'SKILL.md'), 'utf8');
   assert.match(skill, /^---\nname: sian\n/);
   await readFile(join(source, plugin.icon));
+});
+
+test('--lang en installs the English instructions and later updates keep that language', async (t) => {
+  const s = await setup(t);
+  s.ok('--lang', 'en');
+  for (const target of [s.codex, s.claude]) {
+    assert.deepEqual(await readFile(join(target, 'SKILL.md')), await readFile(join(s.root, 'SKILL.en.md')));
+    assert.deepEqual(await readFile(join(target, 'BASE_PROMPT.md')), await readFile(join(s.root, 'BASE_PROMPT.en.md')));
+    assert.deepEqual(await readFile(join(target, 'IMAGE_TOOLS.md')), await readFile(join(s.root, 'IMAGE_TOOLS.en.md')));
+    assert.deepEqual(await readFile(join(target, 'RUNNER.md')), await readFile(join(s.root, 'RUNNER.md')));
+    assert.match(await readFile(join(target, 'LOCATION.md'), 'utf8'), /^Language: en$/m);
+  }
+  const again = s.ok('--target', 'claude');
+  assert.match(again.stdout, /instructions: en/);
+  assert.deepEqual(await readFile(join(s.claude, 'SKILL.md')), await readFile(join(s.root, 'SKILL.en.md')));
+  assert.notEqual(s.run('--lang', 'fr').status, 0);
+});
+
+test('language defaults: Korean locale gives ko, others give en, old installs stay Korean', async (t) => {
+  const ko = await setup(t, { LANG: 'ko_KR.UTF-8' });
+  ko.ok('--target', 'codex');
+  assert.match(await readFile(join(ko.codex, 'LOCATION.md'), 'utf8'), /^Language: ko$/m);
+  const en = await setup(t, { LANG: 'en_US.UTF-8' });
+  en.ok('--target', 'codex');
+  assert.match(await readFile(join(en.codex, 'LOCATION.md'), 'utf8'), /^Language: en$/m);
+  // an install made before languages existed has no Language line: keep Korean even on an English locale
+  await writeFile(join(en.codex, 'LOCATION.md'), '# Local runtime\n\nRepository: /old\nCLI: /old/cli.mjs\n');
+  en.ok('--target', 'codex');
+  assert.match(await readFile(join(en.codex, 'LOCATION.md'), 'utf8'), /^Language: ko$/m);
+  assert.deepEqual(await readFile(join(en.codex, 'SKILL.md')), await readFile(join(en.root, 'SKILL.md')));
+});
+
+test('English instructions keep the structure and commands of the Korean ones', async () => {
+  for (const [ko, en] of [['SKILL.md', 'SKILL.en.md'], ['BASE_PROMPT.md', 'BASE_PROMPT.en.md'], ['IMAGE_TOOLS.md', 'IMAGE_TOOLS.en.md']]) {
+    const [k, e] = await Promise.all([readFile(join(source, ko), 'utf8'), readFile(join(source, en), 'utf8')]);
+    const headings = text => text.split('\n').filter(l => /^#{1,3} /.test(l)).map(l => l.match(/^#+/)[0]);
+    assert.deepEqual(headings(e), headings(k), `${en} heading structure`);
+    const code = text => new Set([...text.matchAll(/`([^`\n]+)`/g)].map(m => m[1]).filter(x => /^[\x00-\x7F]+$/.test(x)));
+    const missing = [...code(k)].filter(x => !code(e).has(x));
+    assert.deepEqual(missing, [], `${en} lost commands or names`);
+  }
+  assert.match(await readFile(join(source, 'SKILL.en.md'), 'utf8'), /^---\nname: sian\n/);
+});
+
+test('the plugin ships the English skill folder and it is up to date', async () => {
+  const { stalePluginFiles } = await import('../tools/build-plugin-skill.mjs');
+  assert.deepEqual(await stalePluginFiles(), [], 'run: node tools/build-plugin-skill.mjs');
+  const plugin = JSON.parse(await readFile(join(source, '.claude-plugin', 'plugin.json'), 'utf8'));
+  assert.deepEqual(plugin.skills, ['./skills/sian']);
 });

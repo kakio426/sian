@@ -51,6 +51,7 @@ npx github:kakio426/sian
 
 - One tool only: `npx github:kakio426/sian --target claude` (or `--target codex`)
 - With team rules: `npx github:kakio426/sian --profile ./our-team.md`
+- Instruction language: `--lang en` or `--lang ko`. A first install follows the system language (Korean gives ko, anything else en); updates keep the installed language. The Claude Code plugin ships the English instructions. Either way the agent replies in the language you write in.
 - Update: run the same command again. Use `npx --yes github:kakio426/sian@main` to force the latest. The installed profile is kept.
 - Check the install: `npx github:kakio426/sian doctor`
 
