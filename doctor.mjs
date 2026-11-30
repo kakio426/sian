@@ -92,8 +92,8 @@ async function checkImageTools(installed, home, cwd, results) {
   results.push(hits.length
     ? check(group, 'ok', `Claude Code 이미지 생성 후보: ${hits.join(', ')}`, '이름으로 추정한 결과이므로 실제로 이미지를 만들 수 있는지 한 번 확인하세요.')
     : check(group, 'warn', 'Claude Code에서 이미지 생성 MCP를 찾지 못함',
-      'claude.ai 커넥터나 데스크톱 앱에서 켠 도구는 여기서 보이지 않을 수 있습니다. 이미지 생성 도구가 없으면 sian은 시안 단계에서 멈춥니다.',
-      '이미지 생성 MCP 서버를 연결하세요 (claude mcp add …).'));
+      'Claude Code에는 기본 이미지 생성이 없어서, 도구가 없으면 sian은 시작할 때 멈춥니다. 방금 연결한 커넥터는 Claude Code를 한 번 실행한 뒤에 보일 수 있습니다.',
+      'claude.ai 설정 → 커넥터에서 Canva를 연결하세요(예시 제작에 쓴 도구). 다른 이미지 생성 MCP(claude mcp add …)도 됩니다.'));
 }
 
 async function checkTools(results, env) {

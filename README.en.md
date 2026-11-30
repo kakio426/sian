@@ -2,7 +2,7 @@
 
 [한국어](README.md) | English
 
-Ask an AI coding agent to "make this screen better" and you get the same safe UI every time. `sian` (Korean for *design mock*) makes the agent **generate an image mock first, build the screen to match it, then overlay the real screen on the mock and fix the differences**. It works in Codex and Claude Code.
+Ask an AI coding agent to "make this screen better" and you get the same safe UI every time. `sian` (Korean for *design mock*) makes the agent **generate an image mock first, build the screen to match it, then overlay the real screen on the mock and fix the differences**. It works in Codex and Claude Code. Codex uses its built-in image generation; Claude Code needs an [image tool](#image-generation) such as the Canva connector.
 
 ```sh
 npx github:kakio426/sian
@@ -66,10 +66,14 @@ On older versions run `/plugin marketplace add kakio426/sian`, then `/plugin ins
 
 ### Image generation
 
-sian needs a real image generator.
+The image mock is the point of sian, so it needs a real image generator. It never substitutes code or an HTML page for the mock.
 
-- **Codex**: uses its built-in image generation.
-- **Claude Code**: connect an image-generation MCP server or connector. Without one, sian says so instead of pretending.
+- **Codex**: uses its built-in image generation. Nothing to connect.
+- **Claude Code**: has no built-in image generation, so connect a tool.
+  - **Canva connector**: every example above was made with it. Connect Canva under Settings → Connectors on claude.ai and Claude Code signed in to the same account can use it. Your Canva plan may limit how many images you can generate.
+  - Any other image-generation MCP server (`claude mcp add …`) works too.
+  - Without one, sian stops and tells you before analysing or building anything. Hand it a mock image made elsewhere and say "build this mock" to continue.
+- Check with `npx github:kakio426/sian doctor`.
 
 ## Usage
 
