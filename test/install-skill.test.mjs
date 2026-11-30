@@ -94,7 +94,8 @@ async function copyPackage(dir) {
 }
 
 test('runtime file list matches what npm packs', () => {
-  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: source, encoding: 'utf8' });
+  // npm is npm.cmd on Windows, which needs a shell to start.
+  const result = spawnSync('npm', ['pack', '--dry-run', '--json'], { cwd: source, encoding: 'utf8', shell: process.platform === 'win32' });
   assert.equal(result.status, 0, result.stderr);
   const packed = JSON.parse(result.stdout)[0].files.map(f => f.path).sort();
   assert.deepEqual(packed, [...runtimeFiles].sort());
