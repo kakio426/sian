@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>sian: 그림으로 먼저 디자인하고, 그 그림대로 만듭니다</title>
-<meta name="description" content="AI 코딩 에이전트가 화면을 이미지 시안으로 먼저 디자인하고, 그대로 구현한 뒤, 시안과 겹쳐 비교해 고치게 하는 Codex·Claude Code 스킬">
-<meta property="og:title" content="sian: design it as a picture first, then build exactly that">
-<meta property="og:description" content="A Codex and Claude Code skill: image mock first, built to match, checked against the mock.">
+<title>sian: 시안은 그림으로 먼저, 구현은 그 그림대로, 점검은 실제 화면에서</title>
+<meta name="description" content="AI 코딩 에이전트가 화면을 이미지 시안으로 먼저 디자인하고, 그대로 구현한 뒤, 시안과 겹쳐 비교하고, 실제 화면 크기에서 글자와 여백까지 점검하게 하는 Codex·Claude Code 스킬">
+<meta property="og:title" content="sian: image mock first, built to match, checked on real screens">
+<meta property="og:description" content="A Codex and Claude Code skill: image mock first, built to match, then checked against the mock and at real screen sizes.">
 <meta property="og:image" content="https://kakio426.github.io/sian/showcase/landing-en.jpg">
 <style>
   :root {
@@ -93,6 +93,14 @@
   .honest { margin-top: 18px; padding: 16px 18px; border-left: 4px solid #b98a2e; background: var(--paper); border-radius: 10px; font-size: 15px; }
   .honest ul { margin: 6px 0 0; padding-left: 20px; }
 
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pair figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .pair img { display: block; width: 100%; height: auto; border-top: 1px solid var(--line); background: #eee; }
+  .pair.portrait { grid-template-columns: repeat(2, minmax(0, 330px)); justify-content: center; }
+  .pair figcaption { padding: 10px 14px; font-weight: 700; font-size: 15px; }
+  h3.tt { font-size: 18px; margin: 28px 0 10px; }
+  table.fitt td, table.fitt th { padding: 8px 12px; font-size: 14px; } table.fitt .m { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .pill.fail { background: #f6dcd9; color: #9c2b2b; } .fnote { color: var(--muted); font-size: 14px; margin: 10px 2px 0; }
   .use { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
   .card h3 { margin: 0 0 10px; font-size: 18px; }
@@ -103,7 +111,7 @@
 
   @media (max-width: 860px) {
     .stage { grid-template-columns: 1fr; } .views { flex-direction: row; flex-wrap: wrap; }
-    .steps { grid-template-columns: 1fr 1fr; } .proof, .use { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; } .proof, .use, .pair, .pair.portrait { grid-template-columns: 1fr; }
     header.top nav a.hide-sm { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -116,6 +124,7 @@
     <nav>
       <a class="hide-sm" href="#examples"><span class="ko">예시</span><span class="en">Examples</span></a>
       <a class="hide-sm" href="#how"><span class="ko">작동 방식</span><span class="en">How it works</span></a>
+      <a class="hide-sm" href="#real-screens"><span class="ko">실제 화면</span><span class="en">Real screens</span></a>
       <a href="https://github.com/kakio426/sian">GitHub</a>
       <span class="lang" role="group" aria-label="Language">
         <button type="button" data-set-lang="ko" aria-pressed="true">한국어</button>
@@ -125,10 +134,10 @@
   </header>
 
   <div class="hero">
-    <h1><span class="ko">그림으로 먼저 디자인하고, <em>그 그림대로</em> 만듭니다</span><span class="en">Design it as a picture first, then <em>build exactly that</em></span></h1>
+    <h1><span class="ko">시안은 그림으로 먼저, 구현은 그 그림대로, <em>점검은 실제 화면에서</em></span><span class="en">Image mock first. Built to match. <em>Checked on real screens.</em></span></h1>
     <p class="lead">
-      <span class="ko">AI 코딩 에이전트에게 화면을 맡기면 결과가 다 비슷해집니다. sian은 에이전트가 이미지 시안을 먼저 만들고, 그 시안대로 구현한 뒤, 실제 화면을 시안과 겹쳐 비교해 차이를 고치게 합니다. Codex와 Claude Code에서 씁니다.</span>
-      <span class="en">Ask an AI coding agent to improve a screen and you get the same safe UI every time. sian makes the agent generate an image mock first, build the screen to match, then overlay the real screen on the mock and fix the differences. Works in Codex and Claude Code.</span>
+      <span class="ko">AI 코딩 에이전트에게 화면을 맡기면 결과가 다 비슷하고, 시안대로 만들어도 큰 모니터에서 열면 글자가 작고 휑한 경우가 많습니다. sian은 에이전트가 이미지 시안을 먼저 만들고, 그 시안대로 구현한 뒤, 시안과 겹쳐 비교하고, 실제 화면 크기에서 글자와 여백까지 점검해 고치게 합니다. Codex와 Claude Code에서 씁니다.</span>
+      <span class="en">Ask an AI coding agent to improve a screen and you get the same safe UI every time, and even a build that matches its mock often looks small and empty on a big monitor. sian makes the agent generate an image mock first, build to match it, overlay the real screen on the mock, then check text size and fill at real screen sizes and fix what fails. Works in Codex and Claude Code.</span>
     </p>
     <div class="install">
       <span class="cmd"><code>npx github:kakio426/sian</code><button type="button" id="copy"><span class="ko">복사</span><span class="en">Copy</span></button></span>
@@ -144,7 +153,7 @@
         <span class="label r">sian</span>
         <input type="range" min="0" max="100" value="50" aria-label="그냥 AI와 sian 결과 비교 위치">
       </div>
-      <p class="compare-note"><span class="ko">같은 화면에 "Improve this screen" 한 마디. 손잡이를 좌우로 끌어 비교해 보세요.</span><span class="en">Same screen, one prompt: "Improve this screen". Drag to compare.</span></p>
+      <p class="compare-note"><span class="ko">같은 화면에 "Improve this screen" 한 마디, 1920×1080 모니터에서 열었을 때. 손잡이를 좌우로 끌어 비교해 보세요.</span><span class="en">Same screen, one prompt: "Improve this screen", opened at 1920×1080. Drag to compare.</span></p>
     </div>
   </div>
 </div>
@@ -153,8 +162,8 @@
   <div class="wrap">
     <h2><span class="ko">같은 요청, 다른 결과</span><span class="en">Same prompt, different result</span></h2>
     <p class="sub">
-      <span class="ko">개발 초기 화면 다섯 개에 똑같이 "이 화면 개선해줘"라고만 요청했습니다. "그냥 AI"는 같은 에이전트가 sian 없이 코드로 바로 개선한 결과로, 시안을 보기 전에 최선을 다해 만들었습니다.</span>
-      <span class="en">Five early-stage screens, one prompt each. "Plain AI agent" is the same agent improving the code directly, finished before any mock existed, and a genuine best effort.</span>
+      <span class="ko">개발 초기 화면 다섯 개에 똑같이 "이 화면 개선해줘"라고만 요청했습니다. 모두 실제 화면 크기(데스크톱 1920×1080, 모바일 430×932)로 캡처했습니다. "그냥 AI"는 같은 에이전트가 sian 없이 코드로 바로 개선한 결과로, 시안을 보기 전에 최선을 다해 만들었습니다.</span>
+      <span class="en">Five early-stage screens, one prompt each, all captured at real screen sizes (desktop 1920×1080, mobile 430×932). "Plain AI agent" is the same agent improving the code directly, finished before any mock existed, and a genuine best effort.</span>
     </p>
     <div class="gallery">
       <div class="tabs" role="tablist" aria-label="Examples" id="tabs"></div>
@@ -190,6 +199,51 @@
   </div>
 </section>
 
+<section id="real-screens">
+  <div class="wrap">
+    <h2><span class="ko">시안에 딱 맞춰도 실제 화면에서는 다릅니다</span><span class="en">Matching the mock isn't enough on a real screen</span></h2>
+    <p class="sub">
+      <span class="ko">시안과 같은 크기(1280×720)에서만 맞춘 화면은 큰 모니터에서 한쪽에 작게 놓이고 글자가 작아 보입니다. 아래는 같은 시안, 같은 그림으로 구현 규칙만 바꾼 결과입니다.</span>
+      <span class="en">A screen matched to its mock at one size (1280×720) sits small in a corner of a big monitor with small text. Below, the same mock and the same artwork, with only the build rules changed.</span>
+    </p>
+    <div class="gallery">
+      <div class="tabs" role="tablist" aria-label="Examples" id="tabs2"></div>
+      <div class="pair">
+        <figure><figcaption><span class="ko">이전 규칙: 시안 크기에 고정</span><span class="en">Before: fixed to the mock size</span></figcaption><img id="old-img" alt=""></figure>
+        <figure><figcaption><span class="ko">지금 규칙: 실제 화면 크기에 맞춤</span><span class="en">Now: fits the real screen size</span></figcaption><img id="new-img" alt=""></figure>
+      </div>
+    </div>
+    <h3 class="tt"><span class="ko">크기별 점검 결과</span><span class="en">Checked at each size</span></h3>
+    <table class="fitt">
+      <thead><tr><th><span class="ko">예시</span><span class="en">Screen</span></th><th><span class="ko">크기</span><span class="en">Size</span></th><th><span class="ko">그냥 AI</span><span class="en">Plain AI agent</span></th><th><span class="ko">sian 이전 규칙</span><span class="en">sian, old rules</span></th><th><span class="ko">sian 지금 규칙</span><span class="en">sian, now</span></th></tr></thead>
+      <tbody>
+<tr><td><span class="ko">초등 과학 문제</span><span class="en">Kids' science quiz</span></td><td>1920×1080</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">17px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 62%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">24px · <span class="ko">폭</span><span class="en">width</span> 93%</div></td></tr>
+<tr><td><span class="ko">초등 과학 문제</span><span class="en">Kids' science quiz</span></td><td>1366×768</td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">17px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 87%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">17px · <span class="ko">폭</span><span class="en">width</span> 93%</div></td></tr>
+<tr><td><span class="ko">관리자 대시보드</span><span class="en">Admin dashboard</span></td><td>1920×1080</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">14px · <span class="ko">폭</span><span class="en">width</span> 98%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">18px · <span class="ko">폭</span><span class="en">width</span> 64%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">24px · <span class="ko">폭</span><span class="en">width</span> 97%</div></td></tr>
+<tr><td><span class="ko">관리자 대시보드</span><span class="en">Admin dashboard</span></td><td>1366×768</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">14px · <span class="ko">폭</span><span class="en">width</span> 98%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">18px · <span class="ko">폭</span><span class="en">width</span> 91%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">19px · <span class="ko">폭</span><span class="en">width</span> 97%</div></td></tr>
+<tr><td><span class="ko">랜딩 페이지</span><span class="en">Landing page</span></td><td>1920×1080</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">14px · <span class="ko">폭</span><span class="en">width</span> 94%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">18px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">27px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td></tr>
+<tr><td><span class="ko">랜딩 페이지</span><span class="en">Landing page</span></td><td>1366×768</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">14px · <span class="ko">폭</span><span class="en">width</span> 93%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">18px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">19px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td></tr>
+<tr><td><span class="ko">설정 화면</span><span class="en">Settings form</span></td><td>1920×1080</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">13px · <span class="ko">폭</span><span class="en">width</span> 97%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 64%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">19px · <span class="ko">폭</span><span class="en">width</span> 95%</div></td></tr>
+<tr><td><span class="ko">설정 화면</span><span class="en">Settings form</span></td><td>1366×768</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">13px · <span class="ko">폭</span><span class="en">width</span> 95%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 91%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">17px · <span class="ko">폭</span><span class="en">width</span> 95%</div></td></tr>
+<tr><td><span class="ko">습관 기록 모바일</span><span class="en">Habit tracker (mobile)</span></td><td>430×932</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 96%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">18px · <span class="ko">폭</span><span class="en">width</span> 95%</div></td></tr>
+<tr><td><span class="ko">습관 기록 모바일</span><span class="en">Habit tracker (mobile)</span></td><td>390×844</td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 100%</div></td><td><span class="pill fail"><span class="ko">미달</span><span class="en">Fail</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 95%</div></td><td><span class="pill win"><span class="ko">통과</span><span class="en">Pass</span></span><div class="m">16px · <span class="ko">폭</span><span class="en">width</span> 95%</div></td></tr>
+      </tbody>
+    </table>
+    <p class="fnote"><span class="ko">통과한 크기: 그냥 AI 1/10, sian 이전 규칙 2/10, sian 지금 규칙 10/10. 각 칸은 본문 글자 중간값과 화면 폭 중 내용이 차지하는 비율입니다.</span><span class="en">Sizes passed: plain agent 1/10, sian old rules 2/10, sian now 10/10. Each cell shows the median body text size and how much of the width the content uses.</span></p>
+    <div class="honest">
+      <span class="ko"><b>이 점검의 한계</b></span><span class="en"><b>Limits of this check</b></span>
+      <ul class="ko">
+        <li>기준은 sian의 <code>fit.mjs</code>가 정한 것입니다(데스크톱 본문 16px 이상, 14px 미만 글자 10% 이하, 가로로 통째로 비는 띠 25% 이하 등). 그냥 AI에게는 이 기준을 알려 주지 않았으므로 <b>sian에 유리한 잣대</b>입니다. 짧은 목록 화면이 큰 모니터 위쪽에 놓이는 것은 자연스러운 경우도 있습니다.</li>
+        <li>시안과의 픽셀 차이는 오히려 늘었습니다(예: 대시보드 2.26% → 7.12%). 가독성 때문에 글자를 키우고 여백을 줄였기 때문이며 구성·색·그림은 시안과 같습니다.</li>
+      </ul>
+      <ul class="en">
+        <li>The thresholds come from sian's own <code>fit.mjs</code> (desktop body text at least 16px, at most 10% of text under 14px, no empty horizontal band over 25%, and so on). The plain agent was never told about them, so this is <b>a yardstick that favours sian</b>. A short list sitting at the top of a big monitor can be fine.</li>
+        <li>Pixel difference from the mock went up (for example dashboard 2.26% → 7.12%) because text grew and spacing tightened for readability. Layout, colours and artwork match the mock.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section>
   <div class="wrap">
     <h2><span class="ko">솔직한 결과</span><span class="en">Honest results</span></h2>
@@ -208,11 +262,13 @@
       <ul class="ko">
         <li>처음 프롬프트로는 다섯 개 중 두 개만 이겼습니다. 생성 모델이 원래 화면의 브라우저 기본 파란색을 따라 했고, 미리보기 자리에 회색 막대를 그렸기 때문입니다. 고친 과정은 <a href="https://github.com/kakio426/sian/tree/main/docs/showcase">docs/showcase</a>에 있습니다.</li>
         <li>설정·폼처럼 정해진 항목이 대부분인 화면은 효과가 작습니다. 버튼 색 하나 바꾸는 일에는 쓰지 마세요.</li>
+        <li>디자인 시스템이 있는 프로젝트에서도 시험했습니다. 그냥 AI도 코드의 토큰을 스스로 읽고 지켰으므로, sian이 "디자인 시스템을 지켜 준다"고 말하지는 않습니다. sian은 시안 단계에서 디자인 시스템의 모양을 반영하고 토큰 밖 색을 자동으로 점검하는 보조 기능을 더합니다.</li>
         <li>픽셀 차이는 어디를 볼지 알려 주는 보조 지표이지 점수가 아닙니다. 화면 다섯 개, 고정 크기에서 나온 예시입니다.</li>
       </ul>
       <ul class="en">
         <li>The first base prompt won only 2 of 5. The image model copied browser-default blue from the reference capture and drew placeholder bars. The fix is in <a href="https://github.com/kakio426/sian/tree/main/docs/showcase">docs/showcase</a>.</li>
         <li>Form-heavy screens gain little. Don't use it to change a button color.</li>
+        <li>We also tried a project with a design system. The plain agent read the tokens in the code and respected them on its own, so sian does not claim to be what keeps the design system. It adds the design system's look to the mock step and an automatic off-token colour check.</li>
         <li>Pixel diff tells you where to look, not a score. Five screens at fixed sizes, not a benchmark.</li>
       </ul>
     </div>
@@ -291,8 +347,27 @@ $sian <span class="ko">이 화면 개선해줘</span><span class="en">improve th
     verdict.className = 'verdict' + (ex.win === 'win' ? ' win' : '');
     verdict.innerHTML = `<b>${v[0]}</b>${v[1]}`;
   }
+  const tabs2 = document.getElementById('tabs2'), state2 = { ex: 0 };
+  examples.forEach((ex, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('role', 'tab');
+    b.innerHTML = `<span class="ko">${ex.ko}</span><span class="en">${ex.en}</span>`;
+    b.addEventListener('click', () => { state2.ex = i; render2(); });
+    tabs2.append(b);
+  });
+  function render2() {
+    const ex = examples[state2.ex];
+    tabs2.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-selected', String(i === state2.ex)));
+    const k = lang() === 'ko';
+    for (const [id, kind, ko, en] of [['old-img', 'old', '이전 규칙', 'old rules'], ['new-img', 'b', '지금 규칙', 'current rules']]) {
+      const img = document.getElementById(id);
+      img.src = `img/${ex.id}-${kind}.jpg`;
+      img.alt = k ? `${ex.ko}: sian ${ko}` : `${ex.en}: sian ${en}`;
+    }
+    document.querySelector('#real-screens .pair').classList.toggle('portrait', !!ex.portrait);
+  }
   // preload
-  examples.forEach(ex => ['before', 'a', 'b'].forEach(v => { const i = new Image(); i.src = `img/${ex.id}-${v}.jpg`; }));
+  examples.forEach(ex => ['before', 'a', 'b', 'old'].forEach(v => { const i = new Image(); i.src = `img/${ex.id}-${v}.jpg`; }));
 
   const compare = document.getElementById('hero-compare');
   compare.querySelector('input').addEventListener('input', e => compare.style.setProperty('--pos', e.target.value + '%'));
@@ -302,7 +377,7 @@ $sian <span class="ko">이 화면 개선해줘</span><span class="en">improve th
     document.querySelectorAll('[data-set-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === l)));
     compare.querySelector('input').setAttribute('aria-label', l === 'ko' ? '그냥 AI와 sian 결과 비교 위치' : 'Compare plain AI agent and sian');
     try { localStorage.setItem('sian-lang', l); } catch {}
-    render();
+    render(); render2();
   }
   document.querySelectorAll('[data-set-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
   let initial = 'ko';
