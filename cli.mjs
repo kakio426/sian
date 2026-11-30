@@ -1,6 +1,7 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {compareImages,summarize} from './compare.mjs';
 const base=dirname(fileURLToPath(import.meta.url)),local=process.env.C2C_STATE||join(base,'.local');
 const config=JSON.parse(await readFile(join(local,'config.json'),'utf8'));
 const creds=JSON.parse(await readFile(join(local,'credentials.json'),'utf8'));
@@ -11,6 +12,19 @@ if(['attach','detach'].includes(cmd)){
   let html=await readFile(file,'utf8');html=html.replace(/\n?<!-- concept-loop:start -->[\s\S]*?<!-- concept-loop:end -->\n?/g,'\n');
   if(cmd==='attach')html=html.replace('</body>',`<!-- concept-loop:start -->\n<script src="${origin}/overlay.js#${creds.browser}" defer></script>\n<!-- concept-loop:end -->\n</body>`);
   await writeFile(file,html);console.log(cmd==='attach'?'편집기 연결 완료':'편집기 연결 해제');
+}else if(cmd==='compare'){
+  // compare ID ACTUAL [--fit contain]: compare the registered concept with a capture, then register after/comparison/overlay/diff.
+  const headers={authorization:`Bearer ${creds.admin}`,'content-type':'application/json'};
+  const actual=args.find(a=>!a.startsWith('--'));if(!id||!actual)throw Error('compare ID /absolute/after.png [--fit contain]');
+  const jobResponse=await fetch(`${origin}/admin/jobs/${id}`,{headers});const job=await jobResponse.json();if(!jobResponse.ok)throw Error(job.error);
+  if(!job.artifacts?.concept)throw Error('등록된 이미지 시안이 없습니다.');
+  const out=join(local,id,`compare-${Date.now()}`);
+  const report=await compareImages(job.artifacts.concept,resolve(actual),out,{fit:args.includes('--fit')&&args[args.indexOf('--fit')+1]==='contain'?'contain':'strict'});
+  console.log(summarize(report));console.log(`report: ${join(out,'report.json')}`);
+  if(report.status==='aspect-mismatch'){process.exitCode=2;}
+  else for(const [kind,path] of [['after',resolve(actual)],['comparison',report.outputs.sideBySide.path],['overlay',report.outputs.overlay.path],['diff',report.outputs.diff.path]]){
+    const r=await fetch(`${origin}/admin/jobs/${id}/image`,{method:'POST',headers,body:JSON.stringify({kind,path})});const body=await r.json();if(!r.ok)throw Error(body.error);
+  }
 }else if(cmd==='prompt'){
   const response=await fetch(`${origin}/admin/jobs/${id}`,{headers:{authorization:`Bearer ${creds.admin}`}});const job=await response.json();if(!response.ok)throw Error(job.error);
   const fixed=await readFile(join(base,'BASE_PROMPT.md'),'utf8');
@@ -18,7 +32,7 @@ if(['attach','detach'].includes(cmd)){
   const out=resolve(args[0]||join(local,id,'generation-prompt.md'));await mkdir(dirname(out),{recursive:true});await writeFile(out,text);console.log(out);
 }else{
   const routes={review:{report:cmd==='review'?JSON.parse(await readFile(resolve(args[0]),'utf8')):undefined},ack:{},phase:{stage:args[0],message:args.slice(1).join(' ')},brief:{text:cmd==='brief'?await readFile(resolve(args[0]),'utf8'):undefined},image:{kind:args[0],path:args[1]?resolve(args[1]):undefined},snapshot:{files:args.map(p=>resolve(p))},complete:{verification:args.join(' ')}};
-  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after PATH | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
+  if(cmd!=='get'&&!Object.hasOwn(routes,cmd))throw Error('get ID | phase ID STAGE [MESSAGE] | image ID before|concept|after|comparison|overlay|diff|adjacent PATH | compare ID AFTER [--fit contain] | snapshot ID FILE... | review ID REPORT.json | complete ID NOTES');
   const response=await fetch(`${origin}/admin/jobs/${id}${cmd==='get'?'':'/'+cmd}`,{method:cmd==='get'?'GET':'POST',headers:{authorization:`Bearer ${creds.admin}`,'content-type':'application/json'},body:cmd==='get'?undefined:JSON.stringify(routes[cmd])});
   const result=await response.json();if(!response.ok)throw Error(result.error);
   if(result.snapshots)result.snapshots=result.snapshots.map(({before,...file})=>file);

@@ -65,8 +65,8 @@ export class Store {
     return this.save(job);
   }
   async image(job, kind, path) {
-    if(!['before','concept','after','comparison','adjacent'].includes(kind))throw Error('이미지 종류 오류');
-    if((kind==='concept'&&job.stage!=='generating')||(['after','comparison'].includes(kind)&&job.stage!=='checking'))throw Error('이 단계에서는 이미지를 등록할 수 없습니다.');
+    if(!['before','concept','after','comparison','overlay','diff','adjacent'].includes(kind))throw Error('이미지 종류 오류');
+    if((kind==='concept'&&job.stage!=='generating')||(['after','comparison','overlay','diff'].includes(kind)&&job.stage!=='checking'))throw Error('이 단계에서는 이미지를 등록할 수 없습니다.');
     const b=await readFile(path);
     const ext=b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]))?'png':b[0]===255&&b[1]===216?'jpg':b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP'?'webp':null;
     if(!ext)throw Error('PNG/JPEG/WebP 이미지 파일이 필요합니다.');

@@ -19,7 +19,7 @@ Codex sandbox가 localhost 연결을 막으면 CLI callback은 정상 도구 승
 5. `get ID`로 중단 및 승인 상태 재확인. 변경할 원본/미리보기 파일을 `snapshot ID /absolute/file1 /absolute/file2 ...`로 보관한다. 기존의 다른 수정까지 롤백하지 않는다. 새 파일도 생성 전에 snapshot한다. 전체 checkout이나 비밀 파일을 보관하지 않는다. 이미지 시안, snapshot, 승인 조건이 충족돼야 `phase ID implementing`이 허용된다.
 6. 등록한 이미지 시안의 구성대로 실제 소스를 수정한다. 공통 컴포넌트와 실 데이터, 상태, 정답/잠금 조건을 유지한다. 미리보기 산출물도 올바른 빌드/동기화로 반영한다. 변경 범위를 더 늘려야 하면 checking→implementing 전에 필요한 snapshot을 확보할 수 있도록 먼저 구현 계획에서 파일을 정한다. 등록하지 않은 파일을 몰래 수정하지 않는다. 커밋/공개 배포는 이 UI 실행만으로 허용하지 않는다.
 7. `phase ID checking`. 실제 코덱스 브라우저에서 요청한 장면을 확인한다. 새로고침이 필요하면 장면/선택 상태를 재현하고, 저장되지 않은 사용자 입력을 함부로 지우지 않는다. 생성한 시안과 실제 화면을 비교하고 필요한 교정을 수행한다. 버튼, 텍스트 잘림, 상태 전이와 적절한 다른 화면 폭을 검증한다. 품질 미충족이면 동일 시안으로 checking→implementing→checking 반복한다. 이미 완료로 표시하지 않는다.
-8. `QUALITY.md`의 절차를 따른다. 인접 화면을 `image ID adjacent PATH`, 시안과 실제 화면을 같은 크기로 나란히 놓은 비교 이미지를 `image ID comparison PATH`로 등록한다. `review.example.json`을 복사하여 실제 검사 결과와 이미지 자산 경로를 기록한다. 실제 수정된 화면을 캡처해 `image ID after /absolute/after.jpg`. `review ID /absolute/review.json`으로 보고서를 등록한 뒤 `complete ID '실행한 기능 검사, 시안 비교 결과, 남은 한계'`. 보고한 검증은 실제로 수행해야 한다. 사용자가 보고 있던 수정 장면을 코덱스 브라우저에 유지한다.
+8. `QUALITY.md`의 절차를 따른다. 인접 화면을 `image ID adjacent PATH`로 등록한다. 실제 화면 캡처를 만든 뒤 `compare ID /absolute/after.png`를 실행하면 등록된 시안과 비교해 after·comparison(나란히)·overlay(겹침)·diff(차이 영역) 이미지를 함께 등록하고 report.json을 남긴다. 종료 코드 2(비율 불일치)이면 아무것도 등록하지 않으므로 같은 비율로 다시 캡처하거나 시안 문제를 해결한다. `review.example.json`을 복사하여 실제 검사 결과와 이미지 자산 경로를 기록한다. 실제 수정된 화면을 캡처해 `image ID after /absolute/after.jpg`. `review ID /absolute/review.json`으로 보고서를 등록한 뒤 `complete ID '실행한 기능 검사, 시안 비교 결과, 남은 한계'`. 보고한 검증은 실제로 수행해야 한다. 사용자가 보고 있던 수정 장면을 코덱스 브라우저에 유지한다.
 
 ## 예외와 복구
 

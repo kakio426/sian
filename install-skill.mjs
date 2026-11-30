@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const usage = 'Usage: node install-skill.mjs [--target codex|claude|all] [--profile PATH]';
 const SKILL = 'sian';
-const FILES = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json'];
+const FILES = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs'];
 const GENERATED = ['LOCATION.md', 'PROFILE.md'];
 
 function fail(message) {
