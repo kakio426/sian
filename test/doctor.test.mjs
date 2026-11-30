@@ -118,3 +118,10 @@ test('doctor runs through the npx bin entry with --json and exit codes', async (
   assert.equal(run().status, 0);
   assert.equal(run('--bogus').status, 1);
 });
+
+test('an English install is recognised as up to date', async (t) => {
+  const s = await sandbox(t);
+  s.install('--lang', 'en');
+  const results = await s.doctor();
+  assert.equal(results.filter(r => /^설치됨/.test(r.title) && r.status === 'ok').length, 2, format(results));
+});

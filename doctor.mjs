@@ -7,7 +7,7 @@ import { access, readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SKILL, SKILL_FILES } from './manifest.mjs';
+import { localizedSource, SKILL, SKILL_FILES } from './manifest.mjs';
 
 const source = dirname(fileURLToPath(import.meta.url));
 const sha = data => createHash('sha256').update(data).digest('hex');
@@ -50,7 +50,10 @@ async function checkSkill(name, base, results) {
   for (const file of SKILL_FILES) if (!(await exists(join(dir, file)))) missing.push(file);
   if (missing.length) results.push(check(group, 'fail', '설치 파일 일부가 없음', missing.join(', '), FIX_INSTALL));
   else {
-    const same = sha(await readFile(join(dir, 'SKILL.md'))) === sha(await readFile(join(source, 'SKILL.md')));
+    // Compare with the source for the language this install was made in (older installs have no Language line: Korean).
+    const location = await readFile(join(dir, 'LOCATION.md'), 'utf8').catch(() => '');
+    const lang = location.match(/^Language: (\w+)$/m)?.[1] || 'ko';
+    const same = sha(await readFile(join(dir, 'SKILL.md'))) === sha(await readFile(join(source, localizedSource('SKILL.md', lang))));
     results.push(same
       ? check(group, 'ok', `설치됨 (실행: ${name === 'codex' ? '$' : '/'}${SKILL})`, dir)
       : check(group, 'warn', '설치본이 지금 점검하는 sian과 다른 버전', dir, `업데이트: ${FIX_INSTALL}`));
