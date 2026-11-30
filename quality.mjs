@@ -24,6 +24,11 @@ export function validateReview(report) {
   if (seen.size < 2) fail('동일한 화면 크기를 중복 기록할 수 없습니다.');
   if (!report.sameSceneAndState || !report.sameComparisonSize) fail('동일 장면·상태·크기로 비교하세요.');
   if (!Array.isArray(report.assets) || !report.assets.length || report.assets.some(a => !a.path || !a.source?.trim() || !a.role?.trim())) fail('구현 이미지 자산과 출처를 기록하세요.');
+  if (report.designSystem !== undefined) {
+    const d = report.designSystem;
+    if (!d || d.tool !== 'sian-ds-check') fail('designSystem에는 node ds.mjs check --json 결과를 넣으세요.');
+    if (d.status !== 'pass') fail(`디자인 시스템 토큰 밖 색상 ${d.findings?.length ?? '?'}개를 토큰으로 바꾸거나 --allow 이유를 기록하세요.`);
+  }
   if (report.studentScreenReview !== undefined) {
     const review = reviewStudentScreens(report.studentScreenReview);
     if (review.status !== 'pass') fail([...review.failures, ...review.pending].join(' · '));

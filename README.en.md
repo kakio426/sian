@@ -119,6 +119,20 @@ node fit.mjs capture-1920x1080.png --dom dom.json --out fit.json
 
 Desktop thresholds: content spans at least 60% of the width, side gaps balanced within 15 points, at most 25% empty at the bottom, body text median at least 16px, at most 10% of text under 14px, nothing under 12px, no horizontal scroll. Mobile thresholds are stricter on width and slightly looser on body size. sian only counts a screen as done when every target size passes (default 1920×1080, 1366×768 and 390×844 for mobile). Text made larger than the mock to meet the floor is logged, not penalised.
 
+## Design-system mode
+
+In a product with set colours, fonts and components, a mock that ignores them is a problem. When a project has a design system, sian **proposes new structure and layout but takes colours, fonts, radii and component shapes from the design system**.
+
+```sh
+node ds.mjs scan <target screen folder> --out ds.json --brief ds-brief.md --sheet ds-sheet.html
+node ds.mjs check ds.json <changed files…> --changed
+```
+
+- **scan** reads CSS variables (`:root`, shadcn style included), `<style>` blocks in HTML/Vue/Svelte, Tailwind config, token JSON (`$value`) and the component library in `package.json`, skipping build output and `node_modules`. When several apps in one repository are mixed, it warns you to narrow the scope to the target screen's folder.
+- **brief / sheet**: `ds-brief.md` is the summary that goes into the mock prompt. `ds-sheet.html` shows the tokens on one page; capture it and pass it as a reference image for mock generation.
+- **check** finds colour values in your code that are not tokens and names the nearest token. With `--changed` it only checks the lines changed since the last commit (git), so existing off-token colours don't block you. Pass allowed exceptions with `--allow`.
+- In design-system mode the work only counts as done when this check passes. Differences from the mock caused by following the design system are logged, not penalised.
+
 ## Profiles
 
 The public skill holds only general rules. Add brand, characters, your own QA harness or target screen sizes as a profile.

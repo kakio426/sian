@@ -18,6 +18,10 @@ The attached current screen is a reference for understanding the content and usa
 
 Design at the size a person actually sees on the target screen stated for this task (e.g. a 1920×1080 monitor, a classroom tablet). Desktop body text is 16–18px, and headings are clearly large. Do not style it like a thumbnail or showcase image with small text and wide spacing. Draw at an information density that uses the whole screen, and do not bunch the main content into a small part of the screen.
 
+## When a design system is given
+
+If this task comes with a design system (colours, fonts, corner radii, components), use its visual language as it is. Propose the layout, hierarchy, arrangement and key visual freely, but do not introduce colours outside the given ones, other fonts, or differently shaped buttons, inputs or cards. In this case the design system wins over the colour guidance in "A screen unique to this service".
+
 ## Accuracy and buildability
 
 Keep the learning purpose and the real copy, people's names, dates, prices, answers, and progress state accurate. Write the given text exactly as spelled, and do not invent real information for the screen. Sample content in previews is not real screen information and is treated as sample content during implementation. Brand and character identity are provided as reference material. Respect the requirements the user stated explicitly. The screen must be buildable as a real web page or app, and text and controls must not overlap illustrations in ways that make them hard to read.

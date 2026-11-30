@@ -81,5 +81,6 @@
       "evidence": "",
       "fit": "같은 방법으로 이 크기에서 잰 결과"
     }
-  ]
+  ],
+  "designSystem": "디자인 시스템이 있는 프로젝트에서만: node ds.mjs check ds.json <바꾼 파일> --json 결과(JSON)를 넣는다. 없으면 이 항목을 지운다."
 }

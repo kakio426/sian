@@ -78,6 +78,14 @@ Prevent results that are perfect at the one size the mock was matched to but sit
 
 If the screen aspect ratio differs greatly, decide on a separate mock or a crop or scroll approach before implementing. For sizes with no reference mock, do not produce a fidelity score; review real interaction, readability, clipping, and coordinate alignment.
 
+## Projects with a design system
+
+- **Check first.** Read the design-system part of the profile, the project's DESIGN.md, design-system docs and Storybook, and the result of `node <skill folder>/ds.mjs scan <target screen folder> --out ds.json --brief ds-brief.md --sheet ds-sheet.html`. If the repository holds several apps and scan warns that sources are mixed, narrow the scope to the target screen's folder and scan again. If tokens or a component library exist, work in design-system mode.
+- **Mock generation**: propose structure, hierarchy, layout and the key visual freely, but take colours, fonts, corner radii, shadows and component shapes from the design system. Put the contents of `ds-brief.md` into the prompt's "This task" section, and pass a browser capture of `ds-sheet.html` plus captures of existing screens of the same product as reference images. The design system wins over the colour guidance in BASE_PROMPT's "A screen unique to this service".
+- **Implementation**: build with the existing components and tokens (CSS variables, Tailwind classes, theme values) and never type new colour values. If no component or variant fits the mock, do not improvise styles: record a design-system extension proposal (new variant or token) and build the closest form within the existing tokens.
+- **Check**: run `node <skill folder>/ds.mjs check ds.json <changed files…> --changed` on the changed files. Done means zero off-token colours on the lines you added or changed. Off-token colours that were already there are recorded, not fixed (use `--since` when the baseline is the commit before the work started). Pass allowed exceptions with `--allow` and record why. Put the result in the review report's `designSystem`.
+- Differences from the mock caused by following the design system (colours, radii, component shapes) are not penalised; record them in the difference list as "design-system adjustment".
+
 ## Image-asset-first implementation
 
 - After generating the mock, first obtain the background, character, texture, frame, and decoration images needed for implementation. Extract or generate assets with direct reference to the mock, and keep illustrations that stay fixed together as one scene image.

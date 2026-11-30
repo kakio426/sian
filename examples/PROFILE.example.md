@@ -17,3 +17,10 @@
 
 - 프로젝트 검수 명령: `npm run check:screens`
 - 학생용 학습 화면은 STUDENT_SCREEN_REVIEW.md 형식으로 기록하고, 위 검수 명령도 통과해야 한다.
+
+## 디자인 시스템
+
+- 토큰: `src/styles/tokens.css` (CSS 변수), `tailwind.config.ts`
+- 컴포넌트: `src/components/ui` (shadcn/ui 기반). 버튼·입력·카드·대화상자는 여기 것만 쓴다.
+- 문서: `DESIGN.md`, Storybook `npm run storybook`
+- 허용 예외 색: 차트 팔레트 `#f59e0b`, `#10b981` (데이터 시각화 전용)

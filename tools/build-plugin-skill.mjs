@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { localizedSource } from '../manifest.mjs';
 
 export const PLUGIN_LANG = 'en';
-export const PLUGIN_SKILL_FILES = ['SKILL.md', 'BASE_PROMPT.md', 'IMAGE_TOOLS.md', 'RUNNER.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs', 'fit.mjs'];
+export const PLUGIN_SKILL_FILES = ['SKILL.md', 'BASE_PROMPT.md', 'IMAGE_TOOLS.md', 'RUNNER.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs', 'fit.mjs', 'ds.mjs'];
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const pluginSkillDir = join(root, 'skills', 'sian');

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
-const files = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs', 'fit.mjs', 'IMAGE_TOOLS.md'];
+const files = ['SKILL.md', 'BASE_PROMPT.md', 'RUNNER.md', 'README.md', 'QUALITY.md', 'STUDENT_SCREEN_REVIEW.md', 'review.example.json', 'compare.mjs', 'fit.mjs', 'ds.mjs', 'IMAGE_TOOLS.md'];
 
 const enFiles = ['SKILL.en.md', 'BASE_PROMPT.en.md', 'IMAGE_TOOLS.en.md', 'README.en.md'];
 
